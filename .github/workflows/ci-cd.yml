@@ -1,0 +1,155 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Desplegar a producción después de pasar CI
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-ci-cd-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  ci:
+    name: Pruebas y compilación
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: todomontelibano-pwa
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: todomontelibano-pwa/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Linter
+        run: npm run lint
+
+      - name: Compilar y verificar prerender
+        env:
+          # Valores de relleno solo para comprobar que el build compila.
+          # El artefacto de este job no se publica.
+          VITE_API_URL: https://example.invalid/api/v1
+          VITE_TENANT_SLUG: ci
+          VITE_SITE_URL: https://chever.co
+          VITE_BUILD_HASH: ${{ github.sha }}
+        run: npm run build
+
+  deploy:
+    name: Despliegue a producción
+    needs: ci
+    if: >-
+      needs.ci.result == 'success' &&
+      (
+        (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+        (github.event_name == 'workflow_dispatch' && inputs.deploy == true)
+      )
+    runs-on: ubuntu-latest
+    environment: production
+    defaults:
+      run:
+        working-directory: todomontelibano-pwa
+    env:
+      VITE_API_URL: ${{ vars.VITE_API_URL }}
+      VITE_TENANT_SLUG: ${{ vars.VITE_TENANT_SLUG }}
+      VITE_SITE_URL: ${{ vars.VITE_SITE_URL }}
+      VITE_OG_IMAGE: ${{ vars.VITE_OG_IMAGE }}
+      VITE_MERCADOPAGO_PUBLIC_KEY: ${{ vars.VITE_MERCADOPAGO_PUBLIC_KEY }}
+      VITE_IMGBB_API_KEY: ${{ secrets.VITE_IMGBB_API_KEY }}
+      VITE_BUILD_HASH: ${{ github.sha }}
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
+      FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      FTP_PORT: ${{ vars.FTP_PORT }}
+      FTP_PROTOCOL: ${{ vars.FTP_PROTOCOL }}
+      FTP_SERVER_DIR: ${{ vars.FTP_SERVER_DIR }}
+      PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Comprobar secretos y variables
+        run: |
+          set -eu
+          missing=0
+          require() {
+            if [ -z "$2" ]; then
+              echo "::error::Falta $1 en GitHub (Settings → Secrets and variables → Actions)."
+              missing=1
+            fi
+          }
+          require "secret FTP_SERVER" "$FTP_SERVER"
+          require "secret FTP_USERNAME" "$FTP_USERNAME"
+          require "secret FTP_PASSWORD" "$FTP_PASSWORD"
+          require "variable FTP_SERVER_DIR" "$FTP_SERVER_DIR"
+          require "variable VITE_API_URL" "$VITE_API_URL"
+          require "variable VITE_SITE_URL" "$VITE_SITE_URL"
+          require "variable PRODUCTION_URL" "$PRODUCTION_URL"
+          exit "$missing"
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: todomontelibano-pwa/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Compilar para producción
+        run: npm run build
+
+      - name: Marcar el build
+        run: printf '%s\n' "$GITHUB_SHA" > dist/build.txt
+
+      - name: Subir dist a Hostinger
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: ${{ vars.FTP_PORT || '21' }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftp' }}
+          local-dir: todomontelibano-pwa/dist/
+          server-dir: ${{ vars.FTP_SERVER_DIR }}
+          dangerous-clean-slate: false
+
+      - name: Smoke check
+        run: |
+          set -eu
+          base="${PRODUCTION_URL%/}"
+          ok=0
+          for attempt in 1 2 3 4 5 6; do
+            code="$(curl -sS -o /tmp/home.html -w '%{http_code}' --max-time 25 "$base/" || true)"
+            stamp="$(curl -sS --max-time 25 "$base/build.txt" || true)"
+            if [ "$code" = "200" ] && grep -q 'id="root"' /tmp/home.html && [ "$stamp" = "$GITHUB_SHA" ]; then
+              echo "Producción responde 200 y sirve el commit $GITHUB_SHA"
+              ok=1
+              break
+            fi
+            echo "Intento $attempt: HTTP ${code:-sin respuesta}; build.txt='${stamp:-vacío}'"
+            sleep 10
+          done
+          if [ "$ok" != "1" ]; then
+            echo "::error::El sitio no confirmó el deploy. Revisa FTP_SERVER_DIR, la caché de Hostinger y PRODUCTION_URL."
+            exit 1
+          fi
