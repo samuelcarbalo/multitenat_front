@@ -1,17 +1,19 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Coins } from 'lucide-react';
+import { Coins, Gift } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import { ROUTES_CREDITS, hasUnlimitedCredits } from '../../config/credits';
 
 interface CreditBalanceBadgeProps {
   className?: string;
   showLabel?: boolean;
+  showGift?: boolean;
 }
 
 const CreditBalanceBadge: React.FC<CreditBalanceBadgeProps> = ({
   className = '',
   showLabel = true,
+  showGift = false,
 }) => {
   const { user, isAuthenticated } = useAuthStore();
   if (!isAuthenticated) return null;
@@ -27,12 +29,20 @@ const CreditBalanceBadge: React.FC<CreditBalanceBadgeProps> = ({
     >
       <Coins className="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden />
       {showLabel ? (
-        <span>
+        <span className="inline-flex items-center gap-1">
           Saldo: <strong>{unlimited ? 'Ilimitado' : credits}</strong>
+          {showGift && (
+            <Gift className="w-3.5 h-3.5 text-violet-600 dark:text-violet-300" aria-hidden />
+          )}
           {unlimited ? '' : ' créditos'}
         </span>
       ) : (
-        <strong>{unlimited ? '∞' : credits}</strong>
+        <span className="inline-flex items-center gap-1">
+          <strong>{unlimited ? '∞' : credits}</strong>
+          {showGift && (
+            <Gift className="w-3.5 h-3.5 text-violet-600 dark:text-violet-300" aria-hidden />
+          )}
+        </span>
       )}
     </Link>
   );

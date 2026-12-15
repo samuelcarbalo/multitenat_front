@@ -94,7 +94,7 @@ const MobileNavMenu: React.FC<MobileNavMenuProps> = ({
           {sessionActive ? (
             <div className="border-t border-gray-200 dark:border-gray-800 pt-4 space-y-2">
               <div className="flex flex-col gap-2 mb-3">
-                <CreditBalanceBadge className="w-full justify-center" />
+                <CreditBalanceBadge showGift className="w-full justify-center" />
                 <BuyCreditsButton compact label="Comprar créditos" />
               </div>
               <Link

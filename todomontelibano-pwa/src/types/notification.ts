@@ -5,7 +5,8 @@ export interface Notification {
     | 'job_status_change'
     | 'payment_success'
     | 'payment_pending'
-    | 'payment_failed';
+    | 'payment_failed'
+    | 'signup_bonus';
   message: string;
   read_at: string | null;
   is_read: boolean;

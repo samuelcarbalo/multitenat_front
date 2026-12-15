@@ -77,6 +77,9 @@ export const FALLBACK_CLASSIFIED_AD_PLANS = [
 
 export const CREDIT_VALUE_COP = 1000;
 
+/** Créditos de regalo al registrarse, persona o empresa (debe coincidir con el backend). */
+export const SIGNUP_BONUS_CREDITS = 1000;
+
 export const ROUTES_CREDITS = {
   packages: '/creditos',
   result: '/creditos/resultado',

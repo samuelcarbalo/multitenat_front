@@ -19,6 +19,7 @@ import AuthSubmitStatus from "../../components/Auth/AuthSubmitStatus";
 import SeoHead from "../../components/SEO/SeoHead";
 import { clearAuthRedirect, readReturnPath, setAuthRedirect, withRedirect } from "../../lib/authRedirect";
 import LegalConsent from "../../components/Legal/LegalConsent";
+import { SIGNUP_BONUS_CREDITS } from "../../config/credits";
 
 const Register: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -160,6 +161,9 @@ const Register: React.FC = () => {
                         <span className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                           Busco empleos o servicios
                         </span>
+                        <span className="mt-2 text-xs font-semibold text-violet-700 dark:text-violet-300">
+                          Regalo: {SIGNUP_BONUS_CREDITS.toLocaleString("es-CO")} créditos
+                        </span>
                       </div>
                       {userType === "person" && (
                         <div className="absolute top-2 right-2">
@@ -185,6 +189,9 @@ const Register: React.FC = () => {
                         </span>
                         <span className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                           Publico empleos o servicios
+                        </span>
+                        <span className="mt-2 text-xs font-semibold text-violet-700 dark:text-violet-300">
+                          Regalo: {SIGNUP_BONUS_CREDITS.toLocaleString("es-CO")} créditos
                         </span>
                       </div>
                       {userType === "company" && (
