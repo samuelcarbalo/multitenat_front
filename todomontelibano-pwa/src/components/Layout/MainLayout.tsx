@@ -311,8 +311,8 @@ const MainLayout: React.FC = () => {
 
               {sessionActive ? (
                 <div className="flex items-center gap-2 lg:gap-3">
-                  <CreditBalanceBadge className="hidden lg:inline-flex whitespace-nowrap" />
-                  <CreditBalanceBadge showLabel={false} className="lg:hidden" />
+                  <CreditBalanceBadge showGift className="hidden lg:inline-flex whitespace-nowrap" />
+                  <CreditBalanceBadge showGift showLabel={false} className="lg:hidden" />
                   <BuyCreditsButton compact label="Comprar créditos" />
                   <Link
                     to="/messages"

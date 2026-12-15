@@ -85,6 +85,7 @@ export async function showLocalPaymentNotification(n: Notification): Promise<voi
 }
 
 function defaultTitle(type: Notification['type']): string {
+  if (type === 'signup_bonus') return '¡Créditos de bienvenida!';
   if (type === 'payment_success') return '¡Pago aprobado!';
   if (type === 'payment_failed') return 'Pago rechazado';
   if (type === 'payment_pending') return 'Pago pendiente';

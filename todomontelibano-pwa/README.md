@@ -38,6 +38,10 @@ VITE_MERCADOPAGO_PUBLIC_KEY=APP_USR-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 
 > El archivo `.env` está en `.gitignore`. No subir credenciales al repositorio.
 
+## CI/CD
+
+El workflow `.github/workflows/ci-cd.yml` corre lint y `npm run build` en pull requests hacia `main`. Solo un push a `main` (o una ejecución manual con la casilla de deploy) sube `dist/` a Hostinger. Secretos, variables y la prueba segura están en [docs/CI_CD.md](docs/CI_CD.md).
+
 ---
 
 ## Rutas principales

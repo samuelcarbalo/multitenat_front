@@ -1,6 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, CheckCheck, CreditCard, MessageSquare, Briefcase } from 'lucide-react';
+import { Bell, CheckCheck, CreditCard, Gift, MessageSquare, Briefcase } from 'lucide-react';
 import {
   useNotifications,
   useNotificationUnreadCount,
@@ -36,6 +36,7 @@ const formatCop = (amount?: number | null) => {
 
 const titleFor = (n: Notification) => {
   if (n.extra_data?.title) return n.extra_data.title;
+  if (n.type === 'signup_bonus') return '¡Créditos de bienvenida!';
   if (n.type === 'payment_success') return '¡Pago aprobado!';
   if (n.type === 'payment_failed') return 'Pago rechazado';
   if (n.type === 'payment_pending') return 'Pago pendiente';
@@ -45,6 +46,9 @@ const titleFor = (n: Notification) => {
 };
 
 const TypeIcon: React.FC<{ type: Notification['type'] }> = ({ type }) => {
+  if (type === 'signup_bonus') {
+    return <Gift className="w-4 h-4 text-violet-600 dark:text-violet-400 shrink-0 mt-0.5" />;
+  }
   if (type.startsWith('payment_')) {
     return <CreditCard className="w-4 h-4 text-secondary-600 dark:text-secondary-400 shrink-0 mt-0.5" />;
   }
