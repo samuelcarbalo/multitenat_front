@@ -21,6 +21,22 @@ Sin cuenta se recorren la portada, los torneos, las vacantes, los eventos, los i
 
 Las rutas viejas en inglés (`/jobs`, `/sports`, `/real-estate`) redirigen a las de arriba.
 
+## Así se ve
+
+Capturas de [chever.co](https://chever.co).
+
+<p>
+<img src="docs/capturas/inicio.jpg" alt="Portada de Chéver, carrusel de deportes" width="280">
+<img src="docs/capturas/servicios.jpg" alt="Tarjetas de los cinco servicios" width="280">
+<img src="docs/capturas/torneos.jpg" alt="Listado de torneos" width="280">
+<img src="docs/capturas/empleos.jpg" alt="Portal de empleos" width="280">
+<img src="docs/capturas/eventos.jpg" alt="Agenda de eventos" width="280">
+<img src="docs/capturas/inmuebles.jpg" alt="Aviso de bienes raíces" width="280">
+<img src="docs/capturas/tienda.jpg" alt="Catálogo de la tienda" width="280">
+<img src="docs/capturas/creditos.jpg" alt="Paquetes de créditos" width="280">
+<img src="docs/capturas/registro.jpg" alt="Registro con mil créditos de regalo" width="280">
+</p>
+
 Persona y empresa reciben **1.000 créditos** al registrarse. Publicar una vacante, un inmueble o un evento cuesta 5. Un producto de la tienda cuesta 10. El mes de tienda ilimitada cuesta 250 y el mes de administración deportiva, 200. Los paquetes van de Básico (20 créditos, $20.000) a Diamante (450 créditos, $350.000). El checkout muestra la comisión de Mercado Pago antes de pagar.
 
 ## Arranque

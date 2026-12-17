@@ -4,6 +4,8 @@ Documento de funcionalidades visibles de la plataforma. Sirve para una reunión 
 
 Sitio: [https://chever.co](https://chever.co)
 
+Las imágenes de este documento son capturas de ese sitio. Si una vitrina sale vacía, es porque ese día no había publicaciones públicas.
+
 Chéver es la plataforma comunitaria de Córdoba. En un solo lugar la gente encuentra torneos, empleo, eventos, inmuebles y productos locales. Se usa en el navegador del celular o del computador y también se puede instalar como aplicación.
 
 ---
@@ -16,7 +18,15 @@ La portada abre con un carrusel grande de tres escenas:
 2. **Empleo local.** Vacantes y servicios para el talento de Córdoba.
 3. **Tienda.** Catálogo de productos locales.
 
+<p>
+<img src="capturas/inicio.jpg" alt="Portada de Chéver, carrusel de deportes" width="420">
+</p>
+
 Debajo, la sección **Nuestros servicios** muestra cinco tarjetas con color propio:
+
+<p>
+<img src="capturas/servicios.jpg" alt="Cinco tarjetas de servicios en la portada" width="420">
+</p>
 
 | Servicio | Para qué sirve |
 | --- | --- |
@@ -50,6 +60,10 @@ Hay cuatro formas de estar dentro. La pantalla cambia según el tipo de cuenta.
 
 **Registro e ingreso.** Pantallas propias, con el logo, el cambio de tema y el enlace para volver al inicio. Hay recuperación de contraseña por correo y regreso a la página en la que la persona estaba.
 
+<p>
+<img src="capturas/registro.jpg" alt="Elección de cuenta persona o empresa, con mil créditos de regalo" width="420">
+</p>
+
 **Perfil.** Datos de la cuenta y saldo de créditos.
 
 **Campana de notificaciones.** Avisos en el momento: bienvenida por los créditos de regalo, mensajes, postulaciones y pagos. Se pueden marcar como leídos.
@@ -63,6 +77,10 @@ Hay cuatro formas de estar dentro. La pantalla cambia según el tipo de cuenta.
 Es el corazón de la presentación. El público entra sin cuenta.
 
 **Listado de torneos.** Tarjetas con deporte, estado y equipos. Filtros para ver torneos activos y, si la persona organiza, los suyos.
+
+<p>
+<img src="capturas/torneos.jpg" alt="Listado de torneos con filtros y una tarjeta en curso" width="420">
+</p>
 
 **Ficha del torneo.** Nombre, fechas, lugar, deporte y descripción. Desde ahí se comparte el enlace, se ven los equipos y se pasa a:
 
@@ -96,6 +114,10 @@ En la ficha del torneo también se ve el espacio de **patrocinio** y las piezas 
 
 **Listado público.** Vacantes activas, con lugar, tipo de contrato y empresa. No se muestran las vencidas, pausadas o aún no aprobadas.
 
+<p>
+<img src="capturas/empleos.jpg" alt="Portal de empleo con buscador" width="420">
+</p>
+
 **Detalle.** Descripción, requisitos, categoría y fecha de cierre. Botón para postularse y botón para escribirle a la empresa. También se puede reportar la oferta.
 
 **Persona.** Ve «Mis aplicaciones» y el estado de cada una.
@@ -108,6 +130,10 @@ En la ficha del torneo también se ve el espacio de **patrocinio** y las piezas 
 
 **Vitrina.** Casas, apartamentos, locales y terrenos, en venta o en arriendo, con foto de portada y precio.
 
+<p>
+<img src="capturas/inmuebles.jpg" alt="Vitrina de bienes raíces con un aviso de arriendo" width="420">
+</p>
+
 **Detalle.** Galería, tipo de inmueble, ubicación en el mapa y datos de contacto. El visitante escribe al anunciante por el chat interno. Puede reportar el aviso.
 
 **Empresa o anunciante.** Publicar cuesta **5 créditos**. Puede cargar varias fotos, marcar el punto en el mapa y editar o retirar el aviso desde «Mis publicaciones».
@@ -117,6 +143,10 @@ En la ficha del torneo también se ve el espacio de **patrocinio** y las piezas 
 ## Eventos publicitarios
 
 **Agenda.** Ferias, conciertos y activaciones, con fecha y lugar.
+
+<p>
+<img src="capturas/eventos.jpg" alt="Agenda de eventos publicitarios" width="420">
+</p>
 
 **Detalle.** Información del evento y espacio para amplificarlo con un plan de publicidad.
 
@@ -137,6 +167,10 @@ Los planes de alcance para empleos, inmuebles y eventos son:
 Se recorre sin cuenta. Para pagar hay que entrar.
 
 **Catálogo.** Productos con foto, precio, precio de comparación, categoría y distintivo de destacado. Se filtra por categoría y por precio. Lo que no está publicado no aparece al público.
+
+<p>
+<img src="capturas/tienda.jpg" alt="Catálogo de la tienda con productos locales" width="420">
+</p>
 
 **Ficha del producto.** Descripción, existencias y botón para sumar al carrito.
 
@@ -159,6 +193,10 @@ Los créditos son la moneda interna para publicar y para los planes. **1.000 cr�
 Al registrarse, persona o empresa, el saldo arranca en **1.000 créditos**. En la barra se ve el número y el icono de regalo.
 
 **Comprar créditos** abre una página con seis paquetes y el pago con Mercado Pago. Antes de pagar hay que aceptar las condiciones. El resumen muestra el valor del paquete y la comisión de procesamiento. Después, el historial lista cada compra como aprobada, pendiente, rechazada, cancelada o reembolsada.
+
+<p>
+<img src="capturas/creditos.jpg" alt="Plan deportivo y paquetes básico y bronce" width="420">
+</p>
 
 | Paquete | Créditos | Precio |
 | --- | --- | --- |
