@@ -2,7 +2,7 @@ import { useAuthStore } from '../store/authStore';
 import type { User } from '../types';
 
 export interface Resource {
-  posted_by?: any | string | number | null;
+  posted_by?: string | number | { id?: string | number | null } | null;
   /** ID del creador del torneo/equipo (campo alternativo). */
   owner_id?: string | number | null;
 }

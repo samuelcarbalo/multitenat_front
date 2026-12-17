@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { initMercadoPago, Wallet } from '@mercadopago/sdk-react';
 import { Loader2 } from 'lucide-react';
 import { useMpConfig } from '../../hooks/usePayments';
@@ -17,18 +17,14 @@ const MercadoPagoCheckout: React.FC<MercadoPagoCheckoutProps> = ({
   consentAccepted = true,
 }) => {
   const { data: mpConfig, isLoading: isMpConfigLoading, isError: isMpConfigError } = useMpConfig();
-  const [mpReady, setMpReady] = useState(false);
+  const publicKey = mpConfig?.public_key?.trim() || '';
+  const mpReady = Boolean(publicKey);
   const isSandbox = mpConfig?.is_production === false;
 
   useEffect(() => {
-    const publicKey = mpConfig?.public_key?.trim() || '';
-    if (!publicKey) {
-      setMpReady(false);
-      return;
-    }
+    if (!publicKey) return;
     initMercadoPago(publicKey, { locale: 'es-CO' });
-    setMpReady(true);
-  }, [mpConfig?.public_key]);
+  }, [publicKey]);
 
   if (isLoading || isMpConfigLoading) {
     return (

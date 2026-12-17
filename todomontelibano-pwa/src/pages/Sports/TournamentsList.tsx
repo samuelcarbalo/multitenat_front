@@ -172,17 +172,13 @@ const TournamentsList: React.FC = () => {
     return 'all';
   });
 
-  useEffect(() => {
-    const path = location.pathname.replace(/\/$/, '');
-    // /deportes = Partidos (calendario). /deportes/torneos = Todos (buscar torneos activos).
-    if (path === '/deportes/torneos') {
-      setActiveTab('');
-      return;
-    }
-    if (path === '/deportes' || path.endsWith('/deportes')) {
-      setActiveTab('matches');
-    }
-  }, [location.pathname]);
+  const sportsPath = location.pathname.replace(/\/$/, '');
+  const [seenSportsPath, setSeenSportsPath] = useState(sportsPath);
+  if (seenSportsPath !== sportsPath) {
+    setSeenSportsPath(sportsPath);
+    if (sportsPath === '/deportes/torneos') setActiveTab('');
+    else if (sportsPath === '/deportes' || sportsPath.endsWith('/deportes')) setActiveTab('matches');
+  }
 
   const isMatchesTab = activeTab === 'matches';
 
@@ -218,11 +214,13 @@ const TournamentsList: React.FC = () => {
   const [nearbyOffset, setNearbyOffset] = useState(0);
   const [revealNearby, setRevealNearby] = useState(false);
 
-  useEffect(() => {
+  const [seenDayOffset, setSeenDayOffset] = useState(offset);
+  if (seenDayOffset !== offset) {
+    setSeenDayOffset(offset);
     setNearbyDirection('upcoming');
     setNearbyOffset(0);
     setRevealNearby(false);
-  }, [offset]);
+  }
 
   const {
     data: nearbyData,
@@ -466,7 +464,7 @@ const TournamentsList: React.FC = () => {
   // Filtrar torneos por búsqueda
   const filteredTournaments = useMemo(() => {
     if (!searchQuery) return tournamentsData?.results;
-    return tournamentsData?.results.filter((t: any) =>
+    return tournamentsData?.results.filter((t) =>
       t.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       t.description?.toLowerCase().includes(searchQuery.toLowerCase())
     );
@@ -524,7 +522,7 @@ const TournamentsList: React.FC = () => {
       {homeBanners && homeBanners.length > 0 && (
         <div className="page-container -mt-6 relative z-10">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {homeBanners.slice(0, 3).map((banner: any) => (
+            {homeBanners.slice(0, 3).map((banner) => (
               <BannerAd
                 key={banner.id}
                 id={banner.id}
@@ -888,7 +886,7 @@ const TournamentsList: React.FC = () => {
             {/* Banner entre filtros y cards */}
             {tournamentBanners && tournamentBanners.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {tournamentBanners.slice(0, 2).map((banner: any) => (
+                {tournamentBanners.slice(0, 2).map((banner) => (
                   <BannerAd
                     key={banner.id}
                     id={banner.id}
@@ -933,7 +931,7 @@ const TournamentsList: React.FC = () => {
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-                {filteredTournaments?.map((tournament: any) => {
+                {filteredTournaments?.map((tournament) => {
                   const teamsCount = Number(tournament.teams_count) || 0;
                   const maxTeams = Number(tournament.max_teams) || 0;
                   const hasTeamCap = maxTeams > 0;

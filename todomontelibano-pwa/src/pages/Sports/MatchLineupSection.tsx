@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Users,
   Shirt,
@@ -172,29 +172,27 @@ const MatchLineupSection: React.FC<MatchLineupSectionProps> = ({
     return entry.status !== 'playing' && entry.status !== 'entered';
   });
 
-  // Sincronizar seleccionados con lineup existente
-  useEffect(() => {
-    if (lineupData) {
-      const onFieldIds = (block?: { starters?: LineupPlayer[]; substitutes?: LineupPlayer[] }) => {
-        const rows = [...(block?.starters || []), ...(block?.substitutes || [])];
-        return rows
-          .filter((player) => player.status === 'playing' || player.status === 'entered')
-          .map((player) => player.player);
-      };
-      setSelectedStarters({
-        home: onFieldIds(lineupData.home_team),
-        away: onFieldIds(lineupData.away_team),
-      });
-      setRemovedPlayers({ home: [], away: [] });
-    }
-  }, [lineupData]);
+  const [seenLineup, setSeenLineup] = useState<typeof lineupData>(undefined);
+  if (lineupData && seenLineup !== lineupData) {
+    const onFieldIds = (block?: { starters?: LineupPlayer[]; substitutes?: LineupPlayer[] }) => {
+      const rows = [...(block?.starters || []), ...(block?.substitutes || [])];
+      return rows
+        .filter((player) => player.status === 'playing' || player.status === 'entered')
+        .map((player) => player.player);
+    };
+    setSeenLineup(lineupData);
+    setSelectedStarters({
+      home: onFieldIds(lineupData.home_team),
+      away: onFieldIds(lineupData.away_team),
+    });
+    setRemovedPlayers({ home: [], away: [] });
+  }
 
-  // Sincronizar minuto con cronómetro
-  useEffect(() => {
-    if (isLive && matchTimer !== undefined) {
-      setSubstitutionMinute(matchTimer);
-    }
-  }, [matchTimer, isLive]);
+  const [seenTimer, setSeenTimer] = useState<number | null>(null);
+  if (isLive && matchTimer !== undefined && seenTimer !== matchTimer) {
+    setSeenTimer(matchTimer);
+    setSubstitutionMinute(matchTimer);
+  }
 
   const currentTeamId = activeTeam === 'home' ? match.home_team : match.away_team;
   const currentTeamName = activeTeam === 'home'
@@ -273,8 +271,8 @@ const MatchLineupSection: React.FC<MatchLineupSectionProps> = ({
           setShowSaveConfirm(false);
           setSaveError(null);
         },
-        onError: (err: any) => {
-          const data = err?.response?.data;
+        onError: (err: unknown) => {
+          const data = (err as { response?: { data?: { error?: string; detail?: string } } })?.response?.data;
           const apiError = data?.error;
           const detail =
             (typeof apiError === 'string' && apiError) ||
@@ -339,10 +337,13 @@ const MatchLineupSection: React.FC<MatchLineupSectionProps> = ({
           setSubstitutionMinute(matchTimer || 0);
           setSaveError(null);
         },
-        onError: (err: any) => {
-          console.error('Error sustitución:', err?.response?.data);
+        onError: (err: unknown) => {
+          const data = (err as { response?: { data?: { error?: string; detail?: string } } })?.response?.data;
+          console.error('Error sustitución:', data);
           setSaveError(
-            err?.response?.data?.error || err?.response?.data?.detail || 'Error al realizar la sustitución'
+            (typeof data?.error === 'string' && data.error) ||
+            (typeof data?.detail === 'string' && data.detail) ||
+            'Error al realizar la sustitución'
           );
         },
       }

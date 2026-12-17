@@ -117,6 +117,11 @@ const CreditPackagesPage: React.FC = () => {
     }
   };
 
+  const startCheckoutRef = useRef(startCheckout);
+  useEffect(() => {
+    startCheckoutRef.current = startCheckout;
+  });
+
   const handleSelect = (packageId: string) => {
     if (!isAuthenticated) {
       navigate(buildLoginUrl(buildCreditsIntentPath(packageId)));
@@ -132,12 +137,17 @@ const CreditPackagesPage: React.FC = () => {
     const exists = displayPackages.some((p) => p.id === packageIntent);
     if (!exists) return;
     resumedPackageRef.current = packageIntent;
-    void startCheckout(packageIntent);
-    const params = new URLSearchParams(searchParams);
-    params.delete('package');
-    setSearchParams(params, { replace: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only resume once per package intent
-  }, [isAuthenticated, packageIntent, displayPackages]);
+    const intent = packageIntent;
+    const timer = window.setTimeout(() => {
+      void startCheckoutRef.current(intent);
+      setSearchParams((prev) => {
+        const params = new URLSearchParams(prev);
+        params.delete('package');
+        return params;
+      }, { replace: true });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [isAuthenticated, packageIntent, displayPackages, setSearchParams]);
 
   const setTab = (next: 'comprar' | 'historial') => {
     if (next === 'historial' && !isAuthenticated) {

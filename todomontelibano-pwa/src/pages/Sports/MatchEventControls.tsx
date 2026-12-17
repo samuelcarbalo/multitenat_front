@@ -7,10 +7,20 @@ import {
   useFinishMatch,
 } from '../../hooks/useSports';
 import { canManageMatch, usePermissions } from '../../hooks/usePermissions';
+import type { Match, Player } from '../../types/sports';
+
+type PlayerEventType = 'goal' | 'yellow_card' | 'red_card';
+
+function teamRef(value: unknown): string {
+  if (value && typeof value === 'object' && 'id' in value) {
+    return String((value as { id?: unknown }).id ?? '');
+  }
+  return String(value ?? '');
+}
 
 interface MatchEventControlsProps {
   id: string;
-  match: any;
+  match: Match;
   homeTeamId: string;
   awayTeamId: string;
   isOwner: boolean;
@@ -40,7 +50,7 @@ const MatchEventControls: React.FC<MatchEventControlsProps> = ({
   /**
    * Función unificada para manejar Goles, Amarillas y Rojas
    */
-  const handlePlayerEvent = (team: 'home' | 'away', player: any, type: 'goal' | 'yellow_card' | 'red_card') => {
+  const handlePlayerEvent = (team: 'home' | 'away', player: Player, type: PlayerEventType) => {
     // 1. Si es gol, actualizamos el marcador del partido
     if (type === 'goal') {
       const newScore = {
@@ -60,25 +70,33 @@ const MatchEventControls: React.FC<MatchEventControlsProps> = ({
         event_type: type,
         minute: new Date().getMinutes(), // Idealmente usar un timer real si lo tienes
         player: player.id,
-        team: team === 'home' ? match.home_team.id : match.away_team.id,
+        team: teamRef(team === 'home' ? match.home_team : match.away_team),
         description: `${type === 'goal' ? 'Gol' : 'Tarjeta'} de ${player.full_name}`,
       },
     });
 
     // 3. Actualizar las estadísticas individuales del jugador
     // Asumimos que el backend suma estos valores o recibe el incremento
-    const statsUpdate: any = {};
+    const statsUpdate: Record<string, number> = {};
     if (type === 'goal') statsUpdate.goals = (player.goals || 0) + 1;
     if (type === 'yellow_card') statsUpdate.yellow_cards = (player.yellow_cards || 0) + 1;
     if (type === 'red_card') statsUpdate.red_cards = (player.red_cards || 0) + 1;
 
-    updatePlayer({ id: player.id, data: statsUpdate });
+    updatePlayer({
+      id: player.id,
+      data: statsUpdate as Parameters<ReturnType<typeof useUpdatePlayer>['mutate']>[0]['data'],
+    });
   };
 
   const handleFinish = () => {
     // Sumar partido jugado a todos
     [...homePlayers, ...awayPlayers].forEach((player) => {
-      updatePlayer({ id: player.id, data: { matches_played: (player.matches_played || 0) + 1 } });
+      updatePlayer({
+        id: player.id,
+        data: { matches_played: (player.matches_played || 0) + 1 } as Parameters<
+          ReturnType<typeof useUpdatePlayer>['mutate']
+        >[0]['data'],
+      });
     });
     finishMutation.mutate({ id, data: {} });
   };
@@ -118,7 +136,11 @@ const MatchEventControls: React.FC<MatchEventControlsProps> = ({
 /**
  * Sub-componente para no repetir el diseño de las listas por equipo
  */
-const TeamActionList = ({ title, players, onEvent }: { title: string, players: any[], onEvent: (p: any, type: any) => void }) => (
+const TeamActionList = ({ title, players, onEvent }: {
+  title: string;
+  players: Player[];
+  onEvent: (player: Player, type: PlayerEventType) => void;
+}) => (
   <div className="space-y-4">
     <h4 className="font-semibold text-gray-700 dark:text-gray-200 border-b pb-2">{title}</h4>
     <div className="max-h-64 overflow-y-auto space-y-2">

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { CheckCircle2, Loader2, Store, Trash2, Upload } from 'lucide-react';
 import { getMediaUrl } from '../../lib/api';
 import { useDeleteStoreLogo, useShopSettings, useUpdateStoreLogo, useUpdateStoreSettings } from '../../hooks/useShop';
@@ -12,18 +12,21 @@ const AdminStoreVisualSettings: React.FC = () => {
 
   const savedUrl = getMediaUrl(data?.settings.store_logo) ?? '';
   const savedShipping = String(Number(data?.settings.shipping_cost_cop || 0));
-  const [logoUrl, setLogoUrl] = useState('');
-  const [shippingCost, setShippingCost] = useState('0');
+  const [logoUrl, setLogoUrl] = useState(savedUrl);
+  const [seenLogo, setSeenLogo] = useState(savedUrl);
+  const [shippingCost, setShippingCost] = useState(savedShipping);
+  const [seenShipping, setSeenShipping] = useState(savedShipping);
   const [errorMsg, setErrorMsg] = useState('');
   const [okMsg, setOkMsg] = useState('');
 
-  useEffect(() => {
+  if (seenLogo !== savedUrl) {
+    setSeenLogo(savedUrl);
     setLogoUrl(savedUrl);
-  }, [savedUrl]);
-
-  useEffect(() => {
+  }
+  if (seenShipping !== savedShipping) {
+    setSeenShipping(savedShipping);
     setShippingCost(savedShipping);
-  }, [savedShipping]);
+  }
 
   const dirty = logoUrl.trim() !== savedUrl.trim();
   const shippingDirty = shippingCost.trim() !== savedShipping;

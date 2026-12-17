@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Save,
   Loader2,
@@ -62,15 +62,15 @@ const SoftballLineupBuilder: React.FC<SoftballLineupBuilderProps> = ({
 
   const requiredStarters = getSoftballStarterCount(lineupSize);
 
-  useEffect(() => {
+  const lineupKey = `${existingStarters.map((entry) => `${entry.player}:${entry.position}:${entry.batting_order}`).join('|')}#${existingBench.map((entry) => entry.player).join('|')}`;
+  const [seenLineupKey, setSeenLineupKey] = useState('');
+  if (seenLineupKey !== lineupKey) {
     const slots = emptySlots();
     let dh = '';
     const order: string[] = [];
-
     const sorted = [...existingStarters].sort(
       (a, b) => (a.batting_order || 99) - (b.batting_order || 99)
     );
-
     sorted.forEach((entry) => {
       if (entry.position === SOFTBALL_DH_SLOT.key) {
         dh = entry.player;
@@ -83,12 +83,12 @@ const SoftballLineupBuilder: React.FC<SoftballLineupBuilderProps> = ({
         order.push(entry.player);
       }
     });
-
+    setSeenLineupKey(lineupKey);
     setFieldSlots(slots);
     setDhPlayerId(dh);
     setBattingOrder(order.filter(Boolean));
     setBenchIds(existingBench.map((p) => p.player));
-  }, [existingStarters, existingBench]);
+  }
 
   const starterIds = useMemo(() => {
     const ids = SOFTBALL_FIELD_SLOTS.map(({ key }) => fieldSlots[key]).filter(Boolean);

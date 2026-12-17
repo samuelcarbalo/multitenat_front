@@ -1,17 +1,11 @@
 import React from 'react';
+import { teamShortName } from './teamNameHelpers';
 
 type Props = {
   name?: string | null;
   abbreviation?: string | null;
   className?: string;
 };
-
-export function teamShortName(name?: string | null, abbreviation?: string | null): string {
-  const abbr = (abbreviation || '').trim();
-  if (abbr) return abbr.toUpperCase();
-  const clean = (name || '').trim();
-  return clean ? clean.replace(/\s+/g, '').slice(0, 3).toUpperCase() : '—';
-}
 
 /** Abreviatura en móvil (< sm) y nombre completo desde sm. */
 const TeamName: React.FC<Props> = ({ name, abbreviation, className = '' }) => {

@@ -297,9 +297,14 @@ const HeroSection: React.FC = () => {
     setSelectedIndex(emblaApi.selectedScrollSnap());
   }, [emblaApi]);
 
+  const [trackedEmbla, setTrackedEmbla] = useState<typeof emblaApi>(undefined);
+  if (emblaApi && trackedEmbla !== emblaApi) {
+    setTrackedEmbla(emblaApi);
+    setSelectedIndex(emblaApi.selectedScrollSnap());
+  }
+
   useEffect(() => {
     if (!emblaApi) return;
-    onSelect();
     emblaApi.on('select', onSelect);
     emblaApi.on('reInit', onSelect);
     return () => {

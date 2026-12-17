@@ -64,39 +64,30 @@ const EditJob: React.FC = () => {
   const [newBenefit, setNewBenefit] = useState('');
   const [newSkill, setNewSkill] = useState('');
 
-  // Cargar datos del job cuando esté disponible
-  useEffect(() => {
-    if (job) {
-      // Verificar si el usuario es el dueño (comparando IDs)
-      const isOwner = checkIsOwner(job);
-      
-      if (!isOwner) {
-        navigate(`/jobs/${jobId}`);
-        return;
-      }
+  const [loadedJobId, setLoadedJobId] = useState<number | null>(null);
+  if (job && loadedJobId !== job.id && checkIsOwner(job)) {
+    setLoadedJobId(job.id);
+    setFormData({
+      title: job.title,
+      description: job.description,
+      requirements: job.requirements,
+      location: job.location,
+      salary_min: job.salary_min?.toString() || '',
+      salary_max: job.salary_max?.toString() || '',
+      currency: job.currency,
+      job_type: job.job_type,
+      category: job.category,
+      expires_at: job.expires_at ? job.expires_at.split('T')[0] : '',
+      status: job.status,
+      skills: job.skills || [],
+      is_external: Boolean(job.is_external),
+      external_apply_url: job.external_apply_url || '',
+    });
+    if (job.benefits) setBenefits(job.benefits);
+  }
 
-      setFormData({
-        title: job.title,
-        description: job.description,
-        requirements: job.requirements,
-        location: job.location,
-        salary_min: job.salary_min?.toString() || '',
-        salary_max: job.salary_max?.toString() || '',
-        currency: job.currency,
-        job_type: job.job_type, // Ahora es compatible
-        category: job.category,
-        expires_at: job.expires_at ? job.expires_at.split('T')[0] : '',
-        status: job.status,
-        skills: job.skills || [],
-        is_external: Boolean(job.is_external),
-        external_apply_url: job.external_apply_url || '',
-      });
-      
-      // Si hay beneficios en el job, cargarlos
-      if ((job as any).benefits) {
-        setBenefits((job as any).benefits);
-      }
-    }
+  useEffect(() => {
+    if (job && !checkIsOwner(job)) navigate(`/jobs/${jobId}`);
   }, [job, checkIsOwner, jobId, navigate]);
   const addSkill = () => {
     if (newSkill.trim() && !formData.skills?.includes(newSkill.trim())) {
@@ -170,7 +161,7 @@ const EditJob: React.FC = () => {
 
     // Solo agregamos benefits si existen (no está en el tipo Job base)
     if (benefits.length > 0) {
-      (updateData as any).benefits = benefits;
+      updateData.benefits = benefits;
     }
 
     updateJob.mutate(

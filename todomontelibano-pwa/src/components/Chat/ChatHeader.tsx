@@ -12,12 +12,6 @@ interface ChatHeaderProps {
   showBack?: boolean;
 }
 
-const contextIcon = (type: string) => {
-  if (type === 'job' || type === 'job_application') return Briefcase;
-  if (type === 'real_estate') return Home;
-  return Briefcase;
-};
-
 function sourcePath(ctx: ConversationContext): string | null {
   if (isSafeInternalPath(ctx.url_path)) return ctx.url_path;
   if (ctx.type === 'real_estate' && ctx.id) return `/bienes-raices/${ctx.id}`;
@@ -43,20 +37,8 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   const other = conversation.other_participant;
   const ctx = conversation.context;
   const path = ctx ? sourcePath(ctx) : null;
-  const Icon = ctx ? contextIcon(ctx.type) : Briefcase;
   const label = ctx ? sourceLabel(ctx.type) : sourceLabel('general');
-
-  const sourceLink = path ? (
-    <Link
-      to={path}
-      title={label.full}
-      aria-label={label.full}
-      className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-violet-200 bg-violet-50 p-2 text-xs font-semibold text-violet-700 transition-colors hover:bg-violet-100 sm:px-3 sm:py-1.5 dark:border-violet-800 dark:bg-violet-950/40 dark:text-violet-200 dark:hover:bg-violet-900/50"
-    >
-      <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden />
-      <span className="hidden whitespace-nowrap sm:inline">{label.short}</span>
-    </Link>
-  ) : null;
+  const isProperty = ctx?.type === 'real_estate';
 
   return (
     <div className="flex items-center gap-3 border-b border-gray-200/80 bg-white/80 px-4 py-3 backdrop-blur-xl dark:border-gray-800/80 dark:bg-gray-900/80">
@@ -88,12 +70,12 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
             title={label.full}
             className="flex min-w-0 items-center gap-1 text-xs font-medium text-violet-700 hover:underline dark:text-violet-300"
           >
-            <Icon className="h-3 w-3 shrink-0" aria-hidden />
+            {isProperty ? <Home className="h-3 w-3 shrink-0" aria-hidden /> : <Briefcase className="h-3 w-3 shrink-0" aria-hidden />}
             <span className="truncate">{ctx.title}</span>
           </Link>
         ) : ctx ? (
           <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
-            <Icon className="h-3 w-3 shrink-0" />
+            {isProperty ? <Home className="h-3 w-3 shrink-0" /> : <Briefcase className="h-3 w-3 shrink-0" />}
             <span className="truncate">{ctx.title}</span>
           </div>
         ) : (
@@ -103,7 +85,17 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
         )}
       </div>
 
-      {sourceLink}
+      {path ? (
+        <Link
+          to={path}
+          title={label.full}
+          aria-label={label.full}
+          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-violet-200 bg-violet-50 p-2 text-xs font-semibold text-violet-700 transition-colors hover:bg-violet-100 sm:px-3 sm:py-1.5 dark:border-violet-800 dark:bg-violet-950/40 dark:text-violet-200 dark:hover:bg-violet-900/50"
+        >
+          <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          <span className="hidden whitespace-nowrap sm:inline">{label.short}</span>
+        </Link>
+      ) : null}
     </div>
   );
 };

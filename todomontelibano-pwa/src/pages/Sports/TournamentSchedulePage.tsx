@@ -97,8 +97,8 @@ const TournamentSchedulePage: React.FC = () => {
   const canManageThisMatch = (match: Match) =>
     checkCanManageMatch(match, tournament) || isOwner;
 
-  const teams = (teamsData?.results || []) as Team[];
-  const matches = matchesData?.results || [];
+  const teams = useMemo(() => (teamsData?.results || []) as Team[], [teamsData]);
+  const matches = useMemo(() => matchesData?.results || [], [matchesData]);
 
   const matchInstant = (match: Match) => match.match_date || match.start_time || '';
 
@@ -313,7 +313,7 @@ const TournamentSchedulePage: React.FC = () => {
                   required
                 >
                   <option value="">Seleccionar...</option>
-                  {teams.map((team: any) => (
+                  {teams.map((team) => (
                     <option key={team.id} value={team.id}>{team.name}</option>
                   ))}
                 </select>
@@ -328,7 +328,7 @@ const TournamentSchedulePage: React.FC = () => {
                   required
                 >
                   <option value="">Seleccionar...</option>
-                  {teams.map((team: any) => (
+                  {teams.map((team) => (
                     <option key={team.id} value={team.id}>{team.name}</option>
                   ))}
                 </select>

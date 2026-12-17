@@ -27,6 +27,7 @@ export interface EventListing {
   is_active?: boolean;
   views_count?: number;
   moderation_status?: string;
+  posted_by?: string | number | null;
 }
 
 export interface CreateEventData {

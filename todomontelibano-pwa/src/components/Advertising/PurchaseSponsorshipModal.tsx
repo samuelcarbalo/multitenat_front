@@ -84,8 +84,9 @@ const PurchaseSponsorshipModal: React.FC<Props> = ({
           onSuccess?.();
           onClose();
         },
-        onError: (err: any) => {
-          setError(err?.response?.data?.detail || 'No se pudo completar la compra.');
+        onError: (err: unknown) => {
+          const detail = (err as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail;
+          setError(typeof detail === 'string' && detail ? detail : 'No se pudo completar la compra.');
         },
       }
     );

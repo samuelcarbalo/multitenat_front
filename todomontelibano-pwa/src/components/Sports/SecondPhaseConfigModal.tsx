@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Layers } from 'lucide-react';
 import type { ConfigureSecondPhaseData } from '../../types/sports';
 
@@ -23,17 +23,17 @@ const SecondPhaseConfigModal: React.FC<Props> = ({
   const [qualifiers, setQualifiers] = useState(2);
   const [playoffQualifiers, setPlayoffQualifiers] = useState(2);
   const [method, setMethod] = useState<'RANDOM' | 'MANUAL'>('RANDOM');
-
-  useEffect(() => {
-    if (!open) return;
+  const [seenOpen, setSeenOpen] = useState(false);
+  if (open && !seenOpen) {
+    setSeenOpen(true);
     const count = initial?.second_phase_groups_count === 1 ? 1 : 2;
     setGroups(count);
     setQualifiers(initial?.first_phase_qualified_per_group || 2);
     setPlayoffQualifiers(initial?.second_phase_qualified_per_group || 2);
     setMethod(initial?.second_phase_assignment_method === 'MANUAL' ? 'MANUAL' : 'RANDOM');
-    // Solo al abrir: `initial` cambia de identidad en cada render del padre.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  } else if (!open && seenOpen) {
+    setSeenOpen(false);
+  }
 
   if (!open) return null;
 

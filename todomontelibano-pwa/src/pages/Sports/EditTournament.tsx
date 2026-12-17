@@ -65,35 +65,32 @@ const EditTournament: React.FC = () => {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  useEffect(() => {
-    if (tournament) {
-      // Verificar ownership: Super Admin pasa siempre; también admins o creadores del torneo
-      const canEdit = canManageSportsResource(user, tournament);
-      if (!canEdit) {
-        navigate('/sports');
-        return;
-      }
+  const [loadedSlug, setLoadedSlug] = useState<string | null>(null);
+  if (tournament && loadedSlug !== tournament.slug && canManageSportsResource(user, tournament)) {
+    setLoadedSlug(tournament.slug);
+    setFormData({
+      name: tournament.name,
+      description: tournament.description,
+      sport_type: tournament.sport_type,
+      category: (tournament.category || 'libre') as TournamentCategory,
+      start_date: tournament.start_date,
+      end_date: tournament.end_date,
+      registration_deadline: tournament.registration_deadline,
+      max_teams: tournament.max_teams,
+      min_players_per_team: tournament.min_players_per_team,
+      max_players_per_team: tournament.max_players_per_team,
+      logo: tournament.logo || '',
+      banner: tournament.banner || '',
+      status: tournament.status,
+      rules_url: tournament.rules_url || '',
+      lineup_size: tournament.lineup_size || 9,
+      regulation_innings: tournament.regulation_innings || 7,
+      mercy_rule_enabled: tournament.mercy_rule_enabled ?? true,
+    });
+  }
 
-      setFormData({
-        name: tournament.name,
-        description: tournament.description,
-        sport_type: tournament.sport_type,
-        category: (tournament.category || 'libre') as TournamentCategory,
-        start_date: tournament.start_date,
-        end_date: tournament.end_date,
-        registration_deadline: tournament.registration_deadline,
-        max_teams: tournament.max_teams,
-        min_players_per_team: tournament.min_players_per_team,
-        max_players_per_team: tournament.max_players_per_team,
-        logo: tournament.logo || '',
-        banner: tournament.banner || '',
-        status: tournament.status,
-        rules_url: tournament.rules_url || '',
-        lineup_size: tournament.lineup_size || 9,
-        regulation_innings: tournament.regulation_innings || 7,
-        mercy_rule_enabled: tournament.mercy_rule_enabled ?? true,
-      });
-    }
+  useEffect(() => {
+    if (tournament && !canManageSportsResource(user, tournament)) navigate('/sports');
   }, [tournament, user, navigate]);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -113,10 +110,14 @@ const EditTournament: React.FC = () => {
     
     // Si el usuario no puede cambiar el estado, lo excluimos del payload
     // para no disparar el 403 del backend innecesariamente.
-    const { status: _statusField, ...restFormData } = formData;
+    const { status, ...formWithoutStatus } = formData;
+    const trimmedMedia = {
+      logo: formData.logo.trim(),
+      banner: formData.banner.trim(),
+    };
     const payload = canChangeStatus
-      ? { ...formData, logo: formData.logo.trim(), banner: formData.banner.trim() }
-      : { ...restFormData, logo: formData.logo.trim(), banner: formData.banner.trim() };
+      ? { ...formData, ...trimmedMedia, status }
+      : { ...formWithoutStatus, ...trimmedMedia };
 
     updateMutation.mutate({
       slug,

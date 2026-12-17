@@ -26,9 +26,9 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
  * (el hosting SPA responde index.html con MIME text/html).
  * Nunca deja Suspense colgado: si la recarga no procede, relanza el error.
  */
-export function lazyWithRetry<T extends ComponentType<any>>(
-  factory: () => Promise<{ default: T }>,
-): LazyExoticComponent<T> {
+export function lazyWithRetry<P>(
+  factory: () => Promise<{ default: ComponentType<P> }>,
+): LazyExoticComponent<ComponentType<P>> {
   return lazy(async () => {
     try {
       const mod = await withTimeout(factory(), IMPORT_TIMEOUT_MS);

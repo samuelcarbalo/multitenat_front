@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import {
   ChevronLeft,
@@ -192,15 +192,16 @@ const TeamRosterPage: React.FC = () => {
     tournament?.sport_type === 'softball' ? SOFTBALL_POSITIONS : SOCCER_POSITIONS;
 
   /* ── Sync tournament/team refs ── */
-  useEffect(() => {
-    if (tournament?.id && teamId) {
-      setFormData((prev) => ({
-        ...prev,
-        tournament: tournament.id,
-        team: teamId,
-      }));
-    }
-  }, [tournament?.id, teamId]);
+  const rosterKey = `${tournament?.id ?? ''}:${teamId}`;
+  const [seenRosterKey, setSeenRosterKey] = useState(rosterKey);
+  if (tournament?.id && teamId && seenRosterKey !== rosterKey) {
+    setSeenRosterKey(rosterKey);
+    setFormData((prev) => ({
+      ...prev,
+      tournament: tournament.id,
+      team: teamId,
+    }));
+  }
 
   /* ── Validation ── */
   const validate = () => {
@@ -296,7 +297,7 @@ const TeamRosterPage: React.FC = () => {
     }
   };
 
-  const handleChange = (field: keyof CreatePlayerData, value: any) => {
+  const handleChange = (field: keyof CreatePlayerData, value: CreatePlayerData[keyof CreatePlayerData]) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: '' }));
   };

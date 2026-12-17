@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ChevronLeft,
@@ -282,32 +282,23 @@ const MatchDetailPage: React.FC = () => {
 
   // Estados del cronómetro
   const [matchTimer, setMatchTimer] = useState(0);
-  const [, setIsTimerRunning] = useState(false);
-  const [playerCards, setPlayerCards] = useState<Record<string, { yellow: number; red: boolean }>>({});
-
-  // Sincronizar con eventos existentes del match
-  useEffect(() => {
-    if (!match?.events) return;
-
+  const playerCards = useMemo(() => {
     const cards: Record<string, { yellow: number; red: boolean }> = {};
-
+    if (!match?.events) return cards;
     match.events.forEach((event: MatchEvent) => {
       if (event.event_type === 'yellow_card') {
         cards[event.player] = {
           yellow: (cards[event.player]?.yellow || 0) + 1,
           red: cards[event.player]?.red || false,
         };
-        if (cards[event.player].yellow >= 2) {
-          cards[event.player].red = true;
-        }
+        if (cards[event.player].yellow >= 2) cards[event.player].red = true;
       }
       if (event.event_type === 'red_card') {
         cards[event.player] = { yellow: 0, red: true };
       }
     });
-
-    setPlayerCards(cards);
-  }, [match?.events]);
+    return cards;
+  }, [match]);
 
   const isPlayerSentOff = useCallback((playerId: string): boolean => {
     return playerCards[playerId]?.red === true;
@@ -359,26 +350,23 @@ const MatchDetailPage: React.FC = () => {
         clearInterval(timerRef.current);
         timerRef.current = null;
       }
-      setIsTimerRunning(false);
       return;
     }
 
-    const activePeriod = periods.find((p: any) => p.is_active);
+    const activePeriod = periods.find((p) => p.is_active);
 
     if (!activePeriod) {
-      const lastCompleted = periods.filter((p: any) => p.is_completed).pop();
+      const lastCompleted = periods.filter((p) => p.is_completed).pop();
       if (lastCompleted) {
-        setMatchTimer(lastCompleted.elapsed_minutes);
+        queueMicrotask(() => setMatchTimer(lastCompleted.elapsed_minutes));
       }
-      setIsTimerRunning(false);
       return;
     }
 
     const elapsedMinutes = activePeriod.elapsed_minutes || 0;
-    setMatchTimer(elapsedMinutes);
+    queueMicrotask(() => setMatchTimer(elapsedMinutes));
 
     if (activePeriod.paused_at) {
-      setIsTimerRunning(false);
       if (timerRef.current) {
         clearInterval(timerRef.current);
         timerRef.current = null;
@@ -393,7 +381,6 @@ const MatchDetailPage: React.FC = () => {
         const next = prev + 1;
         if (next >= EXTRA_TIME_MINUTES) {
           clearInterval(interval);
-          setIsTimerRunning(false);
           return EXTRA_TIME_MINUTES;
         }
         return next;
@@ -401,7 +388,6 @@ const MatchDetailPage: React.FC = () => {
     }, 60000);
 
     timerRef.current = interval;
-    setIsTimerRunning(true);
 
     return () => {
       if (timerRef.current) {
@@ -419,7 +405,6 @@ const MatchDetailPage: React.FC = () => {
         const next = prev + 1;
         if (next >= EXTRA_TIME_MINUTES) {
           clearInterval(interval);
-          setIsTimerRunning(false);
           return EXTRA_TIME_MINUTES;
         }
         return next;
@@ -427,7 +412,6 @@ const MatchDetailPage: React.FC = () => {
     }, 60000);
 
     timerRef.current = interval;
-    setIsTimerRunning(true);
   };
 
   const pauseTimer = () => {
@@ -435,7 +419,6 @@ const MatchDetailPage: React.FC = () => {
       clearInterval(timerRef.current);
       timerRef.current = null;
     }
-    setIsTimerRunning(false);
   };
 
   const formatTimer = (minutes: number) => {
@@ -455,8 +438,8 @@ const MatchDetailPage: React.FC = () => {
   };
 
   // Helpers para períodos
-  const activePeriod = periods?.find((p: any) => p.is_active);
-  const lastCompletedPeriod = periods?.filter((p: any) => p.is_completed).pop();
+  const activePeriod = periods?.find((p) => p.is_active);
+  const lastCompletedPeriod = periods?.filter((p) => p.is_completed).pop();
   const isPaused = activePeriod?.paused_at !== null;
 
   const openEditModal = () => {
@@ -1121,7 +1104,7 @@ const MatchDetailPage: React.FC = () => {
             {periods && periods.length > 0 && (
               <div className="px-4 pb-4">
                 <div className="flex gap-2 overflow-x-auto pb-1">
-                  {periods.map((period: any) => (
+                  {periods.map((period) => (
                     <div
                       key={period.id}
                       className={`flex-shrink-0 flex items-center gap-2 px-3 py-2 rounded-3xl text-xs font-semibold border ${
@@ -1539,7 +1522,7 @@ const MatchDetailPage: React.FC = () => {
         const players = (isHomeTeam ? homePlayersData : awayPlayersData)?.results ?? [];
 
         const filteredPlayers = playerSearch.trim().length > 0
-          ? players.filter((p: any) =>
+          ? players.filter((p) =>
               p.full_name?.toLowerCase().includes(playerSearch.toLowerCase()) ||
               String(p.jersey_number).includes(playerSearch)
             )
@@ -1646,8 +1629,8 @@ const MatchDetailPage: React.FC = () => {
                         </div>
                       ) : (
                         filteredPlayers
-                          .filter((player: any) => !isPlayerSentOff(player.id))
-                          .map((player: any) => (
+                          .filter((player) => !isPlayerSentOff(player.id))
+                          .map((player) => (
                             <button
                               key={player.id}
                               type="button"

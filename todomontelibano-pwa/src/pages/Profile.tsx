@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useProfile, useUpdateProfile } from '../hooks/useAuth';
 import { useAuthStore } from '../store/authStore';
@@ -68,11 +68,12 @@ const Profile: React.FC = () => {
     setFormData(profileToFormData(data));
   }, []);
 
-  useEffect(() => {
-    if (profile && !isEditing && !updateProfile.isPending) {
-      applyProfileToForm(profile);
-    }
-  }, [profile, isEditing, updateProfile.isPending, applyProfileToForm]);
+  const [seenProfile, setSeenProfile] = useState<ProfileType | null>(null);
+  if (profile && !isEditing && !updateProfile.isPending && seenProfile !== profile) {
+    setSeenProfile(profile);
+    setDisplayProfile(profile);
+    setFormData(profileToFormData(profile));
+  }
   const handleCancelEdit = () => {
     if (profile) applyProfileToForm(profile);
     resetFeedback();

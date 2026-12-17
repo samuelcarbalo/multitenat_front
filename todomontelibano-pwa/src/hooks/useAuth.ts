@@ -29,7 +29,7 @@ export const useMe = () => {
           return null;
         }
 
-        const userRes = await api.get<any>('/auth/me/');
+        const userRes = await api.get<unknown>('/auth/me/');
         let profile: Partial<Profile> = {};
         try {
           const profileRes = await api.get<Profile>('/profiles/me/');
@@ -255,11 +255,11 @@ export const isUser = () => {
 }
 
 export const isSuperUser = () => {
-  const user = useAuthStore((state) => state.user);
+  const user = useAuthStore.getState().user;
   return !!user?.is_superuser;
 }
 
 export const isPlatformAdmin = () => {
-  const user = useAuthStore((state) => state.user);
+  const user = useAuthStore.getState().user;
   return !!(user?.is_superuser || user?.is_staff);
 }

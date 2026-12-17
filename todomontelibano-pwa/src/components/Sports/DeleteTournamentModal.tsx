@@ -22,11 +22,11 @@ const DeleteTournamentModal: React.FC<DeleteTournamentModalProps> = ({
   onCancel,
 }) => {
   const [confirmText, setConfirmText] = useState('');
-
-  // Resetear campo al abrir/cerrar
-  useEffect(() => {
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (wasOpen !== isOpen) {
+    setWasOpen(isOpen);
     if (!isOpen) setConfirmText('');
-  }, [isOpen]);
+  }
 
   // Cerrar con Escape
   const handleKeyDown = useCallback(

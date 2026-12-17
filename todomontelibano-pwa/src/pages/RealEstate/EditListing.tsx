@@ -46,42 +46,38 @@ const EditListing: React.FC = () => {
   });
   const [images, setImages] = useState<string[]>([]);
 
+  const [loadedListingId, setLoadedListingId] = useState<string | null>(null);
+  if (listing && loadedListingId !== String(listing.id) && checkIsOwner(listing)) {
+    setLoadedListingId(String(listing.id));
+    setForm({
+      title: listing.title,
+      description: listing.description,
+      price: digitsOnly(String(Math.trunc(Number(listing.price)))),
+      currency: listing.currency,
+      category: listing.category,
+      property_type: listing.property_type,
+      contact_name: listing.contact_name || '',
+      contact_phone: listing.contact_phone || '',
+      contact_email: listing.contact_email || '',
+    });
+    setLocationValue({
+      location: listing.location || '',
+      latitude: toCoord(listing.latitude),
+      longitude: toCoord(listing.longitude),
+      is_approximate_location: listing.is_approximate_location !== false,
+      privacy_radius_meters: listing.privacy_radius_meters || DEFAULT_PRIVACY_RADIUS_M,
+    });
+    const fromApi = (listing.images || [])
+      .map((url) => getMediaUrl(url) || url)
+      .map((url) => url.trim())
+      .filter(Boolean);
+    const cover = (getMediaUrl(listing.image) || listing.image || '').trim();
+    const gallery = fromApi.length ? fromApi : cover ? [cover] : [];
+    setImages(Array.from(new Set(gallery)).slice(0, 5));
+  }
+
   useEffect(() => {
-    if (listing) {
-      if (!checkIsOwner(listing)) {
-        navigate(`/bienes-raices/${listingId}`);
-        return;
-      }
-      setForm({
-        title: listing.title,
-        description: listing.description,
-        price: digitsOnly(String(Math.trunc(Number(listing.price)))),
-        currency: listing.currency,
-        category: listing.category,
-        property_type: listing.property_type,
-        contact_name: listing.contact_name || '',
-        contact_phone: listing.contact_phone || '',
-        contact_email: listing.contact_email || '',
-      });
-      setLocationValue({
-        location: listing.location || '',
-        latitude: toCoord(listing.latitude),
-        longitude: toCoord(listing.longitude),
-        is_approximate_location: listing.is_approximate_location !== false,
-        privacy_radius_meters: listing.privacy_radius_meters || DEFAULT_PRIVACY_RADIUS_M,
-      });
-      const fromApi = (listing.images || [])
-        .map((url) => getMediaUrl(url) || url)
-        .map((url) => url.trim())
-        .filter(Boolean);
-      const cover = (getMediaUrl(listing.image) || listing.image || '').trim();
-      const gallery = fromApi.length
-        ? fromApi
-        : cover
-          ? [cover]
-          : [];
-      setImages(Array.from(new Set(gallery)).slice(0, 5));
-    }
+    if (listing && !checkIsOwner(listing)) navigate(`/bienes-raices/${listingId}`);
   }, [listing, checkIsOwner, listingId, navigate]);
 
   const handleSubmit = (e: React.FormEvent) => {

@@ -50,8 +50,10 @@ const LocationPicker: React.FC<LocationPickerProps> = ({
   const [openSuggest, setOpenSuggest] = useState(false);
   const [searchError, setSearchError] = useState('');
 
-  valueRef.current = value;
-  onChangeRef.current = onChange;
+  useEffect(() => {
+    valueRef.current = value;
+    onChangeRef.current = onChange;
+  });
 
   const syncOverlays = (
     center: L.LatLngExpression,
@@ -183,14 +185,12 @@ const LocationPicker: React.FC<LocationPickerProps> = ({
     value.privacy_radius_meters,
   ]);
 
+  const searchQuery = value.location.trim();
+  const canSearch = searchQuery.length >= 3;
+
   useEffect(() => {
-    const q = value.location.trim();
-    if (q.length < 3) {
-      setSuggestions([]);
-      setSearching(false);
-      setSearchError('');
-      return;
-    }
+    if (!canSearch) return;
+    const q = searchQuery;
 
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
@@ -216,7 +216,7 @@ const LocationPicker: React.FC<LocationPickerProps> = ({
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [value.location]);
+  }, [searchQuery, canSearch]);
 
   const pickSuggestion = (place: PlaceSuggestion) => {
     const next = {
@@ -251,15 +251,15 @@ const LocationPicker: React.FC<LocationPickerProps> = ({
             onChange({ ...value, location: e.target.value });
             setOpenSuggest(true);
           }}
-          onFocus={() => suggestions.length > 0 && setOpenSuggest(true)}
+          onFocus={() => canSearch && suggestions.length > 0 && setOpenSuggest(true)}
           onBlur={() => window.setTimeout(() => setOpenSuggest(false), 150)}
           placeholder="Busca el barrio, sector o zona (OpenStreetMap)"
           autoComplete="off"
         />
-        {searching && (
+        {canSearch && searching && (
           <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-rose-500" />
         )}
-        {openSuggest && suggestions.length > 0 && (
+        {canSearch && openSuggest && suggestions.length > 0 && (
           <ul className="absolute z-30 mt-1 w-full max-h-56 overflow-auto rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-lg">
             {suggestions.map((s) => (
               <li key={s.id}>
@@ -277,7 +277,7 @@ const LocationPicker: React.FC<LocationPickerProps> = ({
           </ul>
         )}
       </div>
-      {searchError && <p className="text-xs text-amber-700 dark:text-amber-300">{searchError}</p>}
+      {canSearch && searchError && <p className="text-xs text-amber-700 dark:text-amber-300">{searchError}</p>}
 
       <label className="flex items-start gap-3 rounded-2xl border border-rose-100 dark:border-rose-900/40 bg-rose-50/60 dark:bg-rose-950/20 px-3 py-2.5 cursor-pointer">
         <input

@@ -111,7 +111,6 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   const lastConfirmedAt = serverMessages.length
     ? serverMessages[serverMessages.length - 1].created_at
     : null;
-  lastAfterRef.current = lastConfirmedAt;
 
   const pinToBottom = useCallback(() => {
     const container = messagesContainerRef.current;
@@ -131,10 +130,16 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
     });
   }, []);
 
-  useEffect(() => {
+  const [trackedConversation, setTrackedConversation] = useState(conversationId);
+  if (trackedConversation !== conversationId) {
+    setTrackedConversation(conversationId);
     setPending([]);
+  }
+
+  useEffect(() => {
     stickRef.current = true;
-  }, [conversationId]);
+    lastAfterRef.current = lastConfirmedAt;
+  }, [conversationId, lastConfirmedAt]);
 
   useLayoutEffect(() => {
     if (!visibleMessages.length) return;
@@ -166,9 +171,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
       markReadMutation.mutate();
       markRead();
     }
-    // Al abrir la conversación, y otra vez si el usuario vuelve a la pestaña.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conversationId]);
+  }, [conversationId, markRead, markReadMutation]);
 
   useEffect(() => {
     if (!conversationId) return;
@@ -214,7 +217,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
       stop();
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [conversationId, queryClient]);
+  }, [conversationId, markRead, markReadMutation, queryClient]);
 
   const sender = useMemo<ChatUser>(() => ({
     id: authUser?.id || '',
