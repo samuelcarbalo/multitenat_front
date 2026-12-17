@@ -18,6 +18,19 @@ Al registrarse, como persona o como empresa, la cuenta recibe 1.000 créditos. P
 
 La guía para presentar esto al cliente está en [todomontelibano-pwa/docs/PRESENTACION_CLIENTE.md](todomontelibano-pwa/docs/PRESENTACION_CLIENTE.md).
 
+## Así se ve
+
+Capturas de [chever.co](https://chever.co). Empleos y eventos muestran la vitrina vacía cuando no hay publicaciones activas.
+
+<p>
+<img src="todomontelibano-pwa/docs/capturas/inicio.jpg" alt="Portada de Chéver, carrusel de deportes" width="280">
+<img src="todomontelibano-pwa/docs/capturas/servicios.jpg" alt="Tarjetas de los cinco servicios" width="280">
+<img src="todomontelibano-pwa/docs/capturas/torneos.jpg" alt="Listado de torneos" width="280">
+<img src="todomontelibano-pwa/docs/capturas/tienda.jpg" alt="Catálogo de la tienda" width="280">
+<img src="todomontelibano-pwa/docs/capturas/inmuebles.jpg" alt="Aviso de bienes raíces" width="280">
+<img src="todomontelibano-pwa/docs/capturas/registro.jpg" alt="Registro con mil créditos de regalo" width="280">
+</p>
+
 ## Arranque local
 
 ```bash
