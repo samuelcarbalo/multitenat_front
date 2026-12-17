@@ -7,9 +7,108 @@ import TournamentAdSlot from '../../components/Advertising/TournamentAdSlot';
 import { Trophy, Loader2, Goal, Shield, AlertTriangle, Zap, Home } from 'lucide-react';
 import BackToTournamentLink from '../../components/Sports/BackToTournamentLink';
 
+type RankedPlayer = {
+  id: string;
+  photo?: string | null;
+  first_name?: string;
+  last_name?: string;
+  full_name?: string;
+  jersey_number?: number | string | null;
+  team_slug?: string;
+  team_name?: string;
+  position_display?: string;
+  [key: string]: string | number | boolean | null | undefined;
+};
+
+const StatSection = ({
+  title,
+  icon,
+  players,
+  statKey,
+  statLabel,
+  colorClass,
+  bgClass,
+  tournamentSlug,
+  format,
+}: {
+  title: string;
+  icon: React.ReactNode;
+  players: RankedPlayer[];
+  statKey: string;
+  statLabel: string;
+  colorClass: string;
+  bgClass: string;
+  tournamentSlug?: string;
+  format?: (v: unknown) => string;
+}) => {
+  if (!players || players.length === 0) return null;
+
+  return (
+    <div className="bg-white dark:bg-gray-900 rounded-3xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden">
+      <div className={`px-4 py-3 ${bgClass} border-b border-gray-200 dark:border-gray-800 flex items-center gap-2`}>
+        {icon}
+        <h3 className={`font-bold ${colorClass}`}>{title}</h3>
+      </div>
+      <div className="divide-y divide-gray-100">
+        {players.map((player, index) => (
+          <div
+            key={player.id}
+            className={`flex items-center gap-3 px-4 py-3 ${index === 0 ? 'bg-yellow-50/50' : ''}`}
+          >
+            <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
+              index === 0 ? 'bg-yellow-500 text-white' :
+              index === 1 ? 'bg-gray-400 text-white' :
+              index === 2 ? 'bg-orange-400 text-white' :
+              'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400'
+            }`}>
+              {index + 1}
+            </div>
+
+            {player.photo ? (
+              <img src={player.photo} alt="" className="w-10 h-10 rounded-full object-cover" />
+            ) : (
+              <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-sm font-bold text-gray-500">
+                {player.first_name?.[0]}{player.last_name?.[0]}
+              </div>
+            )}
+
+            <div className="flex-1 min-w-0">
+              <Link
+                to={`/sports/players/${player.id}`}
+                className="font-medium text-gray-900 dark:text-white text-sm hover:text-green-600 transition-colors truncate block"
+              >
+                {player.full_name}
+              </Link>
+              <div className="flex items-center gap-2 text-xs text-gray-500">
+                <span>#{player.jersey_number || '—'}</span>
+                <span>•</span>
+                <Link
+                  to={`/sports/tournaments/${tournamentSlug}/teams/${player.team_slug}`}
+                  className="hover:text-green-600 transition-colors truncate"
+                >
+                  {player.team_name}
+                </Link>
+                <span>•</span>
+                <span>{player.position_display}</span>
+              </div>
+            </div>
+
+            <div className={`text-right ${colorClass}`}>
+              <span className="text-xl font-bold">
+                {format ? format(player[statKey]) : String(player[statKey] ?? '')}
+              </span>
+              <span className="text-xs block text-gray-400">{statLabel}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 const TournamentPlayerStatsPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
-  
+
   const { data: tournament, isLoading: tournamentLoading } = useTournament(slug || '');
   const { data: stats, isLoading: statsLoading } = useTournamentPlayerStats(slug || '');
   const { data: sponsorshipAvailability } = useSponsorshipAvailability(slug || '');
@@ -42,99 +141,8 @@ const TournamentPlayerStatsPage: React.FC = () => {
 
   const isSoftball = tournament.sport_type === 'softball';
 
-  const StatSection = ({ 
-    title, 
-    icon, 
-    players, 
-    statKey, 
-    statLabel, 
-    colorClass, 
-    bgClass,
-    format,
-  }: {
-    title: string;
-    icon: React.ReactNode;
-    players: any[];
-    statKey: string;
-    statLabel: string;
-    colorClass: string;
-    bgClass: string;
-    format?: (v: any) => string;
-  }) => {
-    if (!players || players.length === 0) return null;
-
-    return (
-      <div className="bg-white dark:bg-gray-900 rounded-3xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden">
-        <div className={`px-4 py-3 ${bgClass} border-b border-gray-200 dark:border-gray-800 flex items-center gap-2`}>
-          {icon}
-          <h3 className={`font-bold ${colorClass}`}>{title}</h3>
-        </div>
-        <div className="divide-y divide-gray-100">
-          {players.map((player: any, index: number) => (
-            <div 
-              key={player.id} 
-              className={`flex items-center gap-3 px-4 py-3 ${
-                index === 0 ? 'bg-yellow-50/50' : ''
-              }`}
-            >
-              {/* Posición */}
-              <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
-                index === 0 ? 'bg-yellow-500 text-white' :
-                index === 1 ? 'bg-gray-400 text-white' :
-                index === 2 ? 'bg-orange-400 text-white' :
-                'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400'
-              }`}>
-                {index + 1}
-              </div>
-
-              {/* Foto */}
-              {player.photo ? (
-                <img src={player.photo} alt="" className="w-10 h-10 rounded-full object-cover" />
-              ) : (
-                <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-sm font-bold text-gray-500">
-                  {player.first_name?.[0]}{player.last_name?.[0]}
-                </div>
-              )}
-
-              {/* Info */}
-              <div className="flex-1 min-w-0">
-                <Link
-                  to={`/sports/players/${player.id}`}
-                  className="font-medium text-gray-900 dark:text-white text-sm hover:text-green-600 transition-colors truncate block"
-                >
-                  {player.full_name}
-                </Link>
-                <div className="flex items-center gap-2 text-xs text-gray-500">
-                  <span>#{player.jersey_number || '—'}</span>
-                  <span>•</span>
-                  <Link 
-                    to={`/sports/tournaments/${slug}/teams/${player.team_slug}`}
-                    className="hover:text-green-600 transition-colors truncate"
-                  >
-                    {player.team_name}
-                  </Link>
-                  <span>•</span>
-                  <span>{player.position_display}</span>
-                </div>
-              </div>
-
-              {/* Stat */}
-              <div className={`text-right ${colorClass}`}>
-                <span className="text-xl font-bold">
-                  {format ? format(player[statKey]) : player[statKey]}
-                </span>
-                <span className="text-xs block text-gray-400">{statLabel}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  };
-
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
-      {/* Header */}
       <div className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <BackToTournamentLink tournamentSlug={slug} />
@@ -166,8 +174,8 @@ const TournamentPlayerStatsPage: React.FC = () => {
         <div className="space-y-6">
           {!isSoftball && (
             <>
-              {/* Top Goleadores */}
               <StatSection
+                tournamentSlug={slug}
                 title="Top Goleadores"
                 icon={<Goal className="w-5 h-5 text-green-600" />}
                 players={stats.top_scorers}
@@ -176,9 +184,8 @@ const TournamentPlayerStatsPage: React.FC = () => {
                 colorClass="text-green-600"
                 bgClass="bg-green-50"
               />
-
-              {/* Top Amarillas */}
               <StatSection
+                tournamentSlug={slug}
                 title="Top Tarjetas Amarillas"
                 icon={<Shield className="w-5 h-5 text-yellow-600" />}
                 players={stats.top_yellow_cards}
@@ -187,9 +194,8 @@ const TournamentPlayerStatsPage: React.FC = () => {
                 colorClass="text-yellow-600"
                 bgClass="bg-yellow-50"
               />
-
-              {/* Top Rojas */}
               <StatSection
+                tournamentSlug={slug}
                 title="Top Tarjetas Rojas"
                 icon={<AlertTriangle className="w-5 h-5 text-red-600" />}
                 players={stats.top_red_cards}
@@ -201,10 +207,10 @@ const TournamentPlayerStatsPage: React.FC = () => {
             </>
           )}
 
-          {/* Stats de Softbol */}
           {isSoftball && (
             <>
               <StatSection
+                tournamentSlug={slug}
                 title="Líderes de bateo (AVG)"
                 icon={<Zap className="w-5 h-5 text-violet-600 dark:text-violet-400" />}
                 players={stats.top_average}
@@ -212,10 +218,10 @@ const TournamentPlayerStatsPage: React.FC = () => {
                 statLabel="AVG"
                 colorClass="text-violet-600 dark:text-violet-400"
                 bgClass="bg-violet-50 dark:bg-violet-950/30"
-                format={(v) => (typeof v === 'number' ? v.toFixed(3).replace(/^0/, '') : v)}
+                format={(v) => (typeof v === 'number' ? v.toFixed(3).replace(/^0/, '') : String(v ?? ''))}
               />
-
               <StatSection
+                tournamentSlug={slug}
                 title="Top Hits"
                 icon={<Goal className="w-5 h-5 text-emerald-600" />}
                 players={stats.top_hits}
@@ -224,8 +230,8 @@ const TournamentPlayerStatsPage: React.FC = () => {
                 colorClass="text-emerald-600"
                 bgClass="bg-emerald-50"
               />
-
               <StatSection
+                tournamentSlug={slug}
                 title="Top Jonrones"
                 icon={<Home className="w-5 h-5 text-purple-600" />}
                 players={stats.top_home_runs}
@@ -234,8 +240,8 @@ const TournamentPlayerStatsPage: React.FC = () => {
                 colorClass="text-purple-600"
                 bgClass="bg-purple-50"
               />
-
               <StatSection
+                tournamentSlug={slug}
                 title="Top Carreras Impulsadas (RBI)"
                 icon={<Trophy className="w-5 h-5 text-amber-600" />}
                 players={stats.top_rbis}
@@ -244,8 +250,8 @@ const TournamentPlayerStatsPage: React.FC = () => {
                 colorClass="text-amber-600"
                 bgClass="bg-amber-50"
               />
-
               <StatSection
+                tournamentSlug={slug}
                 title="Top Carreras Anotadas"
                 icon={<Zap className="w-5 h-5 text-sky-600" />}
                 players={stats.top_runs}
@@ -258,7 +264,6 @@ const TournamentPlayerStatsPage: React.FC = () => {
           )}
         </div>
 
-        {/* Sin datos */}
         {((!isSoftball &&
           !stats.top_scorers?.length &&
           !stats.top_yellow_cards?.length &&

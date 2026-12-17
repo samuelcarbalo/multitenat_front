@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { CreditCard, Loader2 } from 'lucide-react';
 import Toast from '../UI/Toast';
 import { useMpAdminConfig, useUpdateMpAdminConfig } from '../../hooks/usePayments';
@@ -23,12 +23,13 @@ const AdminMercadoPagoSettings: React.FC = () => {
   const { data, isLoading, isError, error } = useMpAdminConfig();
   const updateConfig = useUpdateMpAdminConfig();
   const [form, setForm] = useState<MpAdminConfigUpdate>(EMPTY_FORM);
+  const [seenConfig, setSeenConfig] = useState<typeof data>(undefined);
   const [toast, setToast] = useState<{ message: string; variant: 'success' | 'error' } | null>(
     null,
   );
 
-  useEffect(() => {
-    if (!data) return;
+  if (data && seenConfig !== data) {
+    setSeenConfig(data);
     setForm({
       is_production: data.is_production,
       public_key_test: data.public_key_test ?? '',
@@ -38,7 +39,7 @@ const AdminMercadoPagoSettings: React.FC = () => {
       client_id_prod: data.client_id_prod ?? '',
       client_secret_prod: data.client_secret_prod ?? '',
     });
-  }, [data]);
+  }
 
   const closeToast = useCallback(() => setToast(null), []);
 

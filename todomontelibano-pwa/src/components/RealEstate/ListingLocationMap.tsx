@@ -42,7 +42,7 @@ const ListingLocationMap: React.FC<ListingLocationMapProps> = ({
 }) => {
   const mapEl = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
-  const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
+  const [mapPhase, setMapPhase] = useState<'loading' | 'ready' | 'error'>('loading');
   const [errorMsg, setErrorMsg] = useState('');
 
   const lat = toNum(latitude);
@@ -56,11 +56,10 @@ const ListingLocationMap: React.FC<ListingLocationMapProps> = ({
     return `https://www.google.com/maps?q=${lat},${lng}`;
   }, [hasCoords, lat, lng]);
 
+  const status = !hasCoords ? 'idle' : mapPhase;
+
   useEffect(() => {
-    if (!hasCoords) {
-      setStatus('idle');
-      return;
-    }
+    if (!hasCoords) return;
     if (!mapEl.current) return;
 
     let cancelled = false;
@@ -69,7 +68,7 @@ const ListingLocationMap: React.FC<ListingLocationMapProps> = ({
 
     const mount = () => {
       if (cancelled || !mapEl.current) return;
-      setStatus('loading');
+      setMapPhase('loading');
       setErrorMsg('');
 
       try {
@@ -95,7 +94,7 @@ const ListingLocationMap: React.FC<ListingLocationMapProps> = ({
         });
         tiles.on('tileerror', () => {
           if (!cancelled) {
-            setStatus('error');
+            setMapPhase('error');
             setErrorMsg('No se pudieron cargar las teselas del mapa.');
           }
         });
@@ -126,7 +125,7 @@ const ListingLocationMap: React.FC<ListingLocationMapProps> = ({
         timers.push(window.setTimeout(refresh, 400));
         timers.push(
           window.setTimeout(() => {
-            if (!cancelled) setStatus((s) => (s === 'error' ? s : 'ready'));
+            if (!cancelled) setMapPhase((s) => (s === 'error' ? s : 'ready'));
             refresh();
           }, 150),
         );
@@ -140,12 +139,13 @@ const ListingLocationMap: React.FC<ListingLocationMapProps> = ({
         return () => window.removeEventListener('orientationchange', refresh);
       } catch (err) {
         if (!cancelled) {
-          setStatus('error');
+          setMapPhase('error');
           setErrorMsg(err instanceof Error ? err.message : 'Error al inicializar el mapa.');
         }
       }
     };
 
+    const mapContainer = mapEl.current;
     const removeOrientation = mount();
 
     return () => {
@@ -157,9 +157,9 @@ const ListingLocationMap: React.FC<ListingLocationMapProps> = ({
         mapRef.current.remove();
         mapRef.current = null;
       }
-      if (mapEl.current) {
-        mapEl.current.innerHTML = '';
-        delete (mapEl.current as HTMLElement & { _leaflet_id?: number })._leaflet_id;
+      if (mapContainer) {
+        mapContainer.innerHTML = '';
+        delete (mapContainer as HTMLElement & { _leaflet_id?: number })._leaflet_id;
       }
     };
   }, [hasCoords, lat, lng, approximate, radius]);

@@ -226,10 +226,13 @@ export const updateScore = async (id: string, data: {
 
 export const addMatchEvent = async (id: string, data: {
   event_type: string;
-  minute: number;
+  minute?: number | null;
   player?: string;
   team?: string;
   description?: string;
+  inning_number?: number | null;
+  inning_half?: string;
+  rbi?: number;
 }) => {
   const response = await api.post(`/sports/matches/${id}/add_event/`, data);
   return response.data;
@@ -328,7 +331,8 @@ export const setMatchLineup = async (id: string, data: {
     player: string;
     is_starter: boolean;
     position: string;
-    jersey_number: number;
+    jersey_number?: number;
+    batting_order?: number;
   }>;
 }) => {
   const response = await api.post(`/sports/matches/${id}/set_lineup/`, data);
@@ -502,6 +506,14 @@ export const getTournamentPlayerStats = async (slug: string) => {
   return response.data;
 };
 
+export interface PositionBanner {
+  id: string;
+  image: string;
+  title: string;
+  link_url?: string;
+  description?: string;
+}
+
 export const getBannersByPosition = async (
   position: string,
   tournamentId?: string,
@@ -513,7 +525,7 @@ export const getBannersByPosition = async (
     params.object_id = objectId;
     params.viewer_hash = getViewerHash();
   }
-  const response = await api.get('/sports/banners/by_position/', { params });
+  const response = await api.get<PositionBanner[]>('/sports/banners/by_position/', { params });
   return response.data;
 };
 export const trackBannerClick = async (id: string) => {

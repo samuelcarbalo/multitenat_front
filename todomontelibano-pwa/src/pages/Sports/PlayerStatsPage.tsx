@@ -8,6 +8,7 @@ const PlayerStatsPage: React.FC = () => {
   
   const { data: player, isLoading: playerLoading } = usePlayer(id || '');
   const { data: stats, isLoading: statsLoading } = usePlayerStats(id || '');
+  const { data: tournament } = useTournament(player?.tournament_slug || '');
 
   if (playerLoading || statsLoading) {
     return <Loader2 className="w-8 h-8 animate-spin text-green-600 mx-auto mt-12" />;
@@ -16,8 +17,6 @@ const PlayerStatsPage: React.FC = () => {
   if (!player || !stats) {
     return <p className="text-center text-gray-500 mt-12">Jugador no encontrado</p>;
   }
-
-  const { data: tournament} = useTournament(player?.tournament_slug || '');
 
   const isSoftball = tournament?.sport_type === 'softball';
 

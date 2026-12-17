@@ -27,6 +27,7 @@ export const useChatSocket = ({
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reconnectAttemptRef = useRef(0);
+  const connectRef = useRef<() => void>(() => {});
 
   const closeSocket = useCallback(() => {
     const ws = wsRef.current;
@@ -52,7 +53,7 @@ export const useChatSocket = ({
     const url = getWebSocketUrl(conversationId);
     const ws = openSafeWebSocket(url);
     if (!ws) {
-      setIsConnected(false);
+      queueMicrotask(() => setIsConnected(false));
       return;
     }
 
@@ -70,7 +71,7 @@ export const useChatSocket = ({
       const delay = getWsReconnectDelay(reconnectAttemptRef.current);
       reconnectAttemptRef.current += 1;
       if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
-      reconnectTimerRef.current = setTimeout(connect, delay);
+      reconnectTimerRef.current = setTimeout(() => connectRef.current(), delay);
     };
     ws.onerror = () => {
       setIsConnected(false);
@@ -124,13 +125,17 @@ export const useChatSocket = ({
   }, [conversationId, enabled, queryClient, onTyping, onPresence, closeSocket]);
 
   useEffect(() => {
+    connectRef.current = connect;
+  });
+
+  useEffect(() => {
     connect();
 
     return () => {
       if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
       closeSocket();
-      setIsConnected(false);
+      queueMicrotask(() => setIsConnected(false));
     };
   }, [connect, conversationId, enabled, queryClient, closeSocket]);
 

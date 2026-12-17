@@ -128,11 +128,13 @@ const MainLayout: React.FC = () => {
   }, [clearServicesClose]);
   const closeUserMenu = React.useCallback(() => setIsUserMenuOpen(false), []);
 
-  React.useEffect(() => {
+  const [navPath, setNavPath] = React.useState(location.pathname);
+  if (navPath !== location.pathname) {
+    setNavPath(location.pathname);
     setIsMenuOpen(false);
     setIsServicesOpen(false);
     setIsUserMenuOpen(false);
-  }, [location.pathname]);
+  }
 
   React.useEffect(() => {
     const root = document.documentElement;

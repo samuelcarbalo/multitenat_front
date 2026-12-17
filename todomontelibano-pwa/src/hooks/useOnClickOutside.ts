@@ -12,10 +12,12 @@ export function useOnClickOutside(
   enabled = true,
 ) {
   const handlerRef = useRef(handler);
-  handlerRef.current = handler;
-
   const refsRef = useRef(refs);
-  refsRef.current = refs;
+
+  useEffect(() => {
+    handlerRef.current = handler;
+    refsRef.current = refs;
+  });
 
   useEffect(() => {
     if (!enabled) return;

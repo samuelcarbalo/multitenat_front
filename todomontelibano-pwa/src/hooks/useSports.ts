@@ -283,7 +283,7 @@ export const useUpdatePlayer = () => {
   const queryClient = useQueryClient();
   
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: any }) => 
+    mutationFn: ({ id, data }: { id: string; data: Parameters<typeof updatePlayer>[1] }) =>
       updatePlayer(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [PLAYERS_KEY] });
@@ -396,7 +396,7 @@ export const useUpdateScore = () => {
   const queryClient = useQueryClient();
   
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: any }) => updateScore(id, data),
+    mutationFn: ({ id, data }: { id: string; data: Parameters<typeof updateScore>[1] }) => updateScore(id, data),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: [MATCHES_KEY, variables.id] });
     },
@@ -407,7 +407,7 @@ export const useFinishMatch = () => {
   const queryClient = useQueryClient();
   
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: any }) => finishMatch(id, data),
+    mutationFn: ({ id, data }: { id: string; data: Parameters<typeof finishMatch>[1] }) => finishMatch(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [MATCHES_KEY] });
       queryClient.invalidateQueries({ queryKey: [TOURNAMENTS_KEY, 'standings'] });
@@ -420,7 +420,7 @@ export const useAddMatchEvent = () => {
   const queryClient = useQueryClient();
   
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: any }) => addMatchEvent(id, data),
+    mutationFn: ({ id, data }: { id: string; data: Parameters<typeof addMatchEvent>[1] }) => addMatchEvent(id, data),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: [MATCHES_KEY, variables.id] });
     },
@@ -498,7 +498,7 @@ export const useRecordInning = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: any }) => recordInning(id, data),
+    mutationFn: ({ id, data }: { id: string; data: Parameters<typeof recordInning>[1] }) => recordInning(id, data),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: [MATCHES_KEY, variables.id] });
       queryClient.invalidateQueries({ queryKey: [MATCHES_KEY] });
@@ -523,7 +523,7 @@ export const useSetLineup = () => {
   const queryClient = useQueryClient();
   
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: any }) => setMatchLineup(id, data),
+    mutationFn: ({ id, data }: { id: string; data: Parameters<typeof setMatchLineup>[1] }) => setMatchLineup(id, data),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['match-lineup', variables.id] });
       queryClient.invalidateQueries({ queryKey: [MATCHES_KEY, variables.id] });
@@ -535,7 +535,7 @@ export const useSubstitutePlayer = () => {
   const queryClient = useQueryClient();
   
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: any }) => substituteMatchPlayer(id, data),
+    mutationFn: ({ id, data }: { id: string; data: Parameters<typeof substituteMatchPlayer>[1] }) => substituteMatchPlayer(id, data),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['match-lineup', variables.id] });
       queryClient.invalidateQueries({ queryKey: [MATCHES_KEY, variables.id] });

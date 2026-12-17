@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, ImageOff } from 'lucide-react';
 import { getMediaUrl } from '../../lib/api';
 
@@ -21,11 +21,13 @@ function resolveGallery(image?: string | null, images?: string[] | null): string
 
 const ListingImageGallery: React.FC<ListingImageGalleryProps> = ({ title, image, images }) => {
   const gallery = useMemo(() => resolveGallery(image, images), [image, images]);
+  const galleryKey = gallery.join('|');
   const [active, setActive] = useState(0);
-
-  useEffect(() => {
+  const [seenGallery, setSeenGallery] = useState(galleryKey);
+  if (seenGallery !== galleryKey) {
+    setSeenGallery(galleryKey);
     setActive(0);
-  }, [gallery.join('|')]);
+  }
 
   if (!gallery.length) {
     return (

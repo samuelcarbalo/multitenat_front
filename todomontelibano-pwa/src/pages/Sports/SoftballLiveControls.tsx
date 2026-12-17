@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Loader2, Plus, Minus, ChevronRight, Trophy } from 'lucide-react';
 import { useRecordInning } from '../../hooks/useSports';
 import { canManageMatch, usePermissions } from '../../hooks/usePermissions';
@@ -34,14 +34,11 @@ const SoftballLiveControls: React.FC<Props> = ({ match, lineScore, regulationInn
   const record = useRecordInning();
   const [cursor, setCursor] = useState<Cursor>(() => firstUnplayed(lineScore, regulationInnings));
   const [draft, setDraft] = useState({ runs: 0, hits: 0, errors: 0 });
-  const [initialized, setInitialized] = useState(false);
-
-  useEffect(() => {
-    if (!initialized && lineScore !== undefined) {
-      setCursor(firstUnplayed(lineScore, regulationInnings));
-      setInitialized(true);
-    }
-  }, [lineScore, regulationInnings, initialized]);
+  const [initialized, setInitialized] = useState(lineScore !== undefined);
+  if (!initialized && lineScore !== undefined) {
+    setInitialized(true);
+    setCursor(firstUnplayed(lineScore, regulationInnings));
+  }
 
   const battingTeam =
     cursor.half === 'top' ? match.away_team_detail?.name : match.home_team_detail?.name;

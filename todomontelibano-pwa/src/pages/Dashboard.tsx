@@ -77,21 +77,21 @@ const Dashboard: React.FC = () => {
   const stats = isCompany ? [
     { 
       title: 'Mis empleos activos', 
-      value: (myJobs as any)?.count || 0,
+      value: myJobs?.count || 0,
       icon: Briefcase,
       color: 'bg-violet-50 dark:bg-violet-950/300',
       link: '/jobs/my_offers'
     },
     { 
       title: 'Aplicaciones recibidas', 
-      value: (applications as any)?.count || 0, 
+      value: applications?.count || 0, 
       icon: User,
       color: 'bg-green-500',
       link: '/applications/received'
     },
     { 
       title: 'Vistas totales', 
-      value: (myJobs as any)?.results?.reduce((acc: number, job: any) => acc + job.views_count, 0) || 0, 
+      value: myJobs?.results?.reduce((acc: number, job) => acc + (job.views_count || 0), 0) || 0, 
       icon: Eye,
       color: 'bg-purple-500',
       link: '#'
@@ -99,7 +99,7 @@ const Dashboard: React.FC = () => {
   ] : [
     { 
       title: 'Mis aplicaciones', 
-      value: (applications as any)?.count || 0, 
+      value: applications?.count || 0, 
       icon: Briefcase,
       color: 'bg-violet-50 dark:bg-violet-950/300',
       link: '/applications'
@@ -172,9 +172,9 @@ const Dashboard: React.FC = () => {
 
   // Stats de deportes (nuevo)
   const sportsStats = {
-    activeTournaments: tournaments?.results?.filter((t: any) => t.status === 'active').length || 0,
+    activeTournaments: tournaments?.results?.filter((t) => t.status === 'active').length || 0,
     myTournaments: isManagerOrAdmin ? (manager_tournaments?.count || 0) : 0,
-    totalTeams: tournaments?.results?.reduce((acc: number, t: any) => acc + (t.teams_count || 0), 0) || 0,
+    totalTeams: tournaments?.results?.reduce((acc: number, t) => acc + (t.teams_count || 0), 0) || 0,
   };
 
   const quickActions = isManagerOrAdmin
@@ -245,7 +245,7 @@ const Dashboard: React.FC = () => {
       href: isManagerOrAdmin ? ROUTES.empleosMyOffers : ROUTES.empleos,
       createHref: isManagerOrAdmin ? ROUTES.empleosCreate : undefined,
       createLabel: 'Crear empleo',
-      stat: isCompany ? (myJobs as any)?.count || 0 : (applications as any)?.count || 0,
+      stat: isCompany ? myJobs?.count || 0 : applications?.count || 0,
       statLabel: isCompany ? 'mis ofertas' : 'aplicaciones',
     },
     {

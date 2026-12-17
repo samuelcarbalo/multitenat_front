@@ -1,12 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { Loader2, X } from 'lucide-react';
 import { useAddMatchEvent } from '../../hooks/useSports';
-import type { Match, SoftballEventType } from '../../types/sports';
+import type { Match, Player, SoftballEventType } from '../../types/sports';
 
 interface Props {
   match: Match;
-  homePlayers: any[];
-  awayPlayers: any[];
+  homePlayers: Player[];
+  awayPlayers: Player[];
   currentInning?: number;
   currentHalf?: 'top' | 'bottom';
   onClose: () => void;

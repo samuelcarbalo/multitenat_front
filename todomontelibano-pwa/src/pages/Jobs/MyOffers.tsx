@@ -31,8 +31,8 @@ const MyOffers: React.FC = () => {
   );
 
   // Transformar los datos según la estructura de PaginatedResponse
-  const jobs = (jobsData as any)?.results || [];
-  const totalCount = (jobsData as any)?.count || 0;
+  const jobs = jobsData?.results || [];
+  const totalCount = jobsData?.count || 0;
 
   const getStatusConfig = (status: string) => {
     const configs: Record<string, { bg: string; text: string; label: string }> = {
@@ -234,7 +234,7 @@ const MyOffers: React.FC = () => {
         {!isLoading && !error && jobs.length > 0 && (
           <div className="mt-6 text-center text-sm text-gray-600 dark:text-gray-400">
             Mostrando {jobs.length} de {totalCount} empleos
-            {(jobsData as any)?.links?.next && (
+            {jobsData?.links?.next && (
               <button className="ml-4 text-violet-600 dark:text-violet-400 hover:text-violet-700 dark:hover:text-violet-300 font-medium inline-flex items-center">
                 Ver más <ChevronRight className="w-4 h-4 ml-1" />
               </button>

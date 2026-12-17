@@ -52,19 +52,21 @@ const PurchaseAdCampaignModal: React.FC<Props> = ({
   const [linkUrl, setLinkUrl] = useState(defaultLinkUrl);
   const [error, setError] = useState('');
 
-  React.useEffect(() => {
-    if (positions?.length && !position) {
-      setPosition(positions[0].value);
-    }
-  }, [positions, position]);
+  const firstPosition = positions?.[0]?.value ?? '';
+  if (!position && firstPosition) {
+    setPosition(firstPosition);
+  }
 
-  React.useEffect(() => {
+  const openDefaults = `${isOpen}|${defaultTitle}|${defaultImage}|${defaultLinkUrl}`;
+  const [seenOpenDefaults, setSeenOpenDefaults] = useState(openDefaults);
+  if (seenOpenDefaults !== openDefaults) {
+    setSeenOpenDefaults(openDefaults);
     if (isOpen) {
       setTitle(defaultTitle);
       setImage(defaultImage);
       setLinkUrl(defaultLinkUrl);
     }
-  }, [isOpen, defaultTitle, defaultImage, defaultLinkUrl]);
+  }
 
   const selectedPlan = plans.find((p) => p.id === plan);
   const userCredits = user?.credits ?? 0;

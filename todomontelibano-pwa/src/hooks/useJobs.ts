@@ -1,22 +1,41 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type UseQueryOptions } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import type { Application, Job, JobApplication, PaginatedResponse } from '../types';
 
 const JOBS_KEY = 'jobs';
 
-export const useJobs = (filters: any, options: any, params?: any) => {
+export interface JobListFilters {
+  search?: string;
+  category?: string;
+  job_type?: string;
+  posted_by?: string | number;
+}
+
+type JobListQueryOptions = Omit<
+  UseQueryOptions<PaginatedResponse<Job>>,
+  'queryKey' | 'queryFn'
+>;
+
+export const useJobs = (
+  filters: JobListFilters,
+  options?: JobListQueryOptions,
+  params?: JobListFilters,
+) => {
   return useQuery({
     queryKey: [JOBS_KEY, filters, params],
     queryFn: async () => {
-      // Nota: Si usas 'filters', deberías pasarlos a tu API aquí
       const response = await api.get<PaginatedResponse<Job>>('/jobs/offers/');
       return response.data;
     },
-    ...options, // <--- ESTO ES LO QUE FALTABA
+    ...options,
   });
 };
 
-export const useAdminJobs = (filters: any, options: any, params?: any) => {
+export const useAdminJobs = (
+  filters: JobListFilters,
+  options?: JobListQueryOptions,
+  params?: JobListFilters,
+) => {
   return useQuery({
     queryKey: [JOBS_KEY, filters, params],
     queryFn: async () => {

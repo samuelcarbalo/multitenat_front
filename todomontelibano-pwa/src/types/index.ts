@@ -121,6 +121,8 @@ export interface Job {
   is_active: boolean;
   company_name: string;
   skills?: string[];
+  benefits?: string[];
+  views_count?: number;
   posted_at: string;
   logo?: string;
   is_external?: boolean;

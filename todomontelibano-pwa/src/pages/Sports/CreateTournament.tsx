@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   Trophy, 
@@ -53,7 +53,9 @@ const CreateTournament: React.FC = () => {
 
   const { data: formatTemplates } = useFormatTemplates(formData.sport_type);
 
-  useEffect(() => {
+  const [seenSport, setSeenSport] = useState(formData.sport_type);
+  if (seenSport !== formData.sport_type) {
+    setSeenSport(formData.sport_type);
     if (formData.sport_type === 'softball') {
       setFormData((prev) => ({
         ...prev,
@@ -64,32 +66,30 @@ const CreateTournament: React.FC = () => {
     } else {
       setFormData((prev) => ({ ...prev, lineup_size: 9 }));
     }
-  }, [formData.sport_type]);
+  }
 
   const selectedFormat = formatTemplates?.find((t) => t.id === formData.format_template);
   const teamsPerGroup = Math.min(32, Math.max(2, formData.format_teams_per_group || selectedFormat?.teams_per_group || 4));
   const formatHasGroups = selectedFormat?.grouping === 'multi_group' || selectedFormat?.grouping === 'fixed_group';
 
-  useEffect(() => {
-    const template = formatTemplates?.find((t) => t.id === formData.format_template);
-    if (!template) return;
-    setFormData((prev) => {
-      const perGroup = Math.min(32, Math.max(2, prev.format_teams_per_group || template.teams_per_group || 4));
-      const maxTeams = template.allows_group_count
-        ? Math.max(2, prev.format_group_count || 2) * perGroup
-        : template.grouping === 'fixed_group'
-          ? perGroup
-          : template.default_max_teams;
-      const clearSecond = !template.supports_second_group_phase && prev.has_second_group_phase;
-      const maxChanged = typeof maxTeams === 'number' && prev.max_teams !== maxTeams;
-      if (!clearSecond && !maxChanged) return prev;
-      return {
+  const formatTemplate = formatTemplates?.find((t) => t.id === formData.format_template);
+  if (formatTemplate) {
+    const perGroup = Math.min(32, Math.max(2, formData.format_teams_per_group || formatTemplate.teams_per_group || 4));
+    const maxTeams = formatTemplate.allows_group_count
+      ? Math.max(2, formData.format_group_count || 2) * perGroup
+      : formatTemplate.grouping === 'fixed_group'
+        ? perGroup
+        : formatTemplate.default_max_teams;
+    const clearSecond = !formatTemplate.supports_second_group_phase && formData.has_second_group_phase;
+    const maxChanged = typeof maxTeams === 'number' && formData.max_teams !== maxTeams;
+    if (clearSecond || maxChanged) {
+      setFormData((prev) => ({
         ...prev,
         ...(maxChanged ? { max_teams: maxTeams } : {}),
         ...(clearSecond ? { has_second_group_phase: false } : {}),
-      };
-    });
-  }, [formData.format_template, formData.format_group_count, formData.format_teams_per_group, formatTemplates]);
+      }));
+    }
+  }
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [acceptedTerms, setAcceptedTerms] = useState(false);

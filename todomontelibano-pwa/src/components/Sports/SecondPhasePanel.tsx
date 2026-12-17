@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Loader2, Shuffle, Users } from 'lucide-react';
 import { useGenerateSecondPhase, useSecondPhasePreview } from '../../hooks/useSports';
@@ -14,16 +14,19 @@ const SecondPhasePanel: React.FC<Props> = ({ tournament }) => {
   const generate = useGenerateSecondPhase(slug);
   const [placement, setPlacement] = useState<Record<string, string>>({});
   const [message, setMessage] = useState('');
-
-  useEffect(() => {
-    if (!data) return;
+  const placementKey = data
+    ? `${data.qualifiers.map((q) => q.team_id).join(',')}|${data.groups.map((g) => `${g.slug}:${g.team_ids.join(',')}`).join(';')}`
+    : '';
+  const [seenPlacement, setSeenPlacement] = useState('');
+  if (data && seenPlacement !== placementKey) {
     const next: Record<string, string> = {};
     data.qualifiers.forEach((qualifier, index) => {
       const current = data.groups.find((group) => group.team_ids.includes(qualifier.team_id));
       next[qualifier.team_id] = current?.slug || data.groups[index % Math.max(data.groups.length, 1)]?.slug || '';
     });
+    setSeenPlacement(placementKey);
     setPlacement(next);
-  }, [data]);
+  }
 
   const alreadyAssigned = (data?.groups || []).some((group) => group.team_ids.length > 0);
   const method = data?.assignment_method || tournament.second_phase_assignment_method || 'RANDOM';

@@ -126,7 +126,7 @@ const TournamentDetail: React.FC = () => {
     }
   };
 
-  const myTeam = teams?.results?.find((team: any) => team.coach_email === user?.email);
+  const myTeam = teams?.results?.find((team) => team.coach_email === user?.email);
 
   // Calcular progreso de inscripción
   const registrationProgress = tournament 
@@ -461,7 +461,7 @@ const TournamentDetail: React.FC = () => {
 
                 {teams?.results && teams.results.length > 0 ? (
                   <div className="divide-y divide-gray-100 dark:divide-gray-800">
-                    {teams.results.map((team: any) => (
+                    {teams.results.map((team) => (
                       <div
                         key={team.id}
                         className="group flex items-center justify-between p-4 md:px-8 hover:bg-gray-50 dark:hover:bg-gray-800/50/80 transition-colors"

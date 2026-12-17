@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Package, Save } from 'lucide-react';
 import { useShopCategories, useShopProduct, useUpdateShopProduct } from '../../hooks/useShop';
@@ -31,8 +31,9 @@ const EditProduct: React.FC = () => {
     is_featured: false,
   });
 
-  useEffect(() => {
-    if (!product) return;
+  const [loadedSlug, setLoadedSlug] = useState<string | null>(null);
+  if (product && loadedSlug !== product.slug) {
+    setLoadedSlug(product.slug);
     setForm({
       name: product.name || '',
       short_description: product.short_description || '',
@@ -45,7 +46,7 @@ const EditProduct: React.FC = () => {
       is_published: product.is_published !== false,
       is_featured: !!product.is_featured,
     });
-  }, [product]);
+  }
 
   if (isLoading) {
     return <p className="page-container py-16 text-sm text-gray-500">Cargando producto…</p>;

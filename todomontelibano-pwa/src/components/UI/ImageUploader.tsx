@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useId, useRef, useState } from 'react';
+import React, { memo, useId, useRef, useState } from 'react';
 import { ImagePlus, Link2, Loader2, Upload, X } from 'lucide-react';
 import { isValidHttpImageUrl } from '../../lib/imageUrl';
 import {
@@ -51,10 +51,11 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({
   const [dragActive, setDragActive] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const [urlDraft, setUrlDraft] = useState(value);
-
-  useEffect(() => {
+  const [seenValue, setSeenValue] = useState(value);
+  if (seenValue !== value) {
+    setSeenValue(value);
     setUrlDraft(value);
-  }, [value]);
+  }
 
   const cleanValue = value.trim();
   const displayError = error || uploadError;

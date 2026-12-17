@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Download, X } from 'lucide-react';
 import { BRAND_DISPLAY_NAME } from '../../config/brand';
 import { usePWAInstall } from '../../hooks/usePWAInstall';
@@ -12,10 +12,7 @@ const PwaInstallBanner: React.FC = () => {
     if (typeof window === 'undefined') return true;
     return localStorage.getItem(DISMISS_KEY) === 'true';
   });
-
-  useEffect(() => {
-    if (isInstalled) setDismissed(true);
-  }, [isInstalled]);
+  const hideBanner = dismissed || isInstalled;
 
   const dismiss = () => {
     localStorage.setItem(DISMISS_KEY, 'true');
@@ -27,7 +24,7 @@ const PwaInstallBanner: React.FC = () => {
     setDismissed(true);
   };
 
-  if (dismissed || !isInstallable || isInstalled) return null;
+  if (hideBanner || !isInstallable) return null;
 
   return (
     <div className="fixed bottom-4 right-4 z-50 w-[min(92vw,24rem)] rounded-3xl border border-secondary-200/70 bg-white/95 p-4 shadow-2xl backdrop-blur-xl dark:border-secondary-900/50 dark:bg-primary-950/95">
