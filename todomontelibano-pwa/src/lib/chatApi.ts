@@ -31,6 +31,11 @@ export const createConversation = async (data: CreateConversationPayload) => {
   return response.data;
 };
 
+export const openSupportConversation = async () => {
+  const response = await api.post<Conversation>('/messaging/support/open/');
+  return response.data;
+};
+
 export const startRealEstateChat = async (data: StartRealEstateChatPayload) => {
   const response = await api.post<Conversation>('/messaging/conversations/start-real-estate/', data);
   return response.data;

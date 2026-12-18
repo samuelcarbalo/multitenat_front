@@ -4,13 +4,20 @@ import ChatList from '../../components/Chat/ChatList';
 import ChatWindow from '../../components/Chat/ChatWindow';
 import ChatEmptyState from '../../components/Chat/ChatEmptyState';
 import { useConversations } from '../../hooks/useChat';
+import { useAuthStore } from '../../store/authStore';
+import { isSportsSuperAdmin } from '../../hooks/usePermissions';
 
 const MessagesPage: React.FC = () => {
   const { conversationId } = useParams<{ conversationId?: string }>();
   const navigate = useNavigate();
   const [selectedId, setSelectedId] = useState<string | undefined>(conversationId);
 
-  const { data, isLoading, isError, refetch } = useConversations();
+  const user = useAuthStore((state) => state.user);
+  const isAgent = isSportsSuperAdmin(user);
+  const [box, setBox] = useState<'all' | 'support'>('all');
+  const { data, isLoading, isError, refetch } = useConversations(
+    isAgent && box === 'support' ? 'support' : undefined,
+  );
   const conversations = data?.results ?? [];
 
   const activeId = selectedId || conversationId;
@@ -41,6 +48,32 @@ const MessagesPage: React.FC = () => {
               <h1 className="text-xl font-extrabold text-gray-900 dark:text-white">
                 Mensajes
               </h1>
+              {isAgent && (
+                <div className="mt-3 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setBox('all')}
+                    className={`rounded-full px-3 py-1 text-xs font-bold ${
+                      box === 'all'
+                        ? 'bg-violet-600 text-white'
+                        : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300'
+                    }`}
+                  >
+                    Todas
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBox('support')}
+                    className={`rounded-full px-3 py-1 text-xs font-bold ${
+                      box === 'support'
+                        ? 'bg-violet-600 text-white'
+                        : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300'
+                    }`}
+                  >
+                    Soporte
+                  </button>
+                </div>
+              )}
             </div>
             <ChatList
               conversations={conversations}

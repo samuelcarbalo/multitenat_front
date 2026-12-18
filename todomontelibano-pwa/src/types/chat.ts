@@ -22,7 +22,7 @@ export interface ConversationContext {
 export interface Conversation {
   id: string;
   subject: string;
-  conversation_type: 'job' | 'real_estate' | 'general';
+  conversation_type: 'job' | 'real_estate' | 'general' | 'support';
   last_message_at: string | null;
   last_message_preview: string;
   participants: ConversationParticipant[];

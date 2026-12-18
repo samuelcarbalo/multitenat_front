@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Briefcase, Home, ExternalLink } from 'lucide-react';
+import { ArrowLeft, Briefcase, Home, ExternalLink, LifeBuoy } from 'lucide-react';
 import type { Conversation, ConversationContext } from '../../types/chat';
 import { isSafeInternalPath } from '../../lib/authRedirect';
 
@@ -45,7 +45,8 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   showBack = false,
 }) => {
   const other = conversation.other_participant;
-  const ctx = conversation.context;
+  const isSupport = conversation.conversation_type === 'support';
+  const ctx = isSupport ? null : conversation.context;
   const path = ctx ? sourcePath(ctx) : null;
   const label = ctx ? sourceLabel(ctx.type) : sourceLabel('general');
   const isProperty = ctx?.type === 'real_estate';
@@ -63,7 +64,11 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
       )}
 
       <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-indigo-600 text-sm font-bold text-white">
-        {(other?.full_name || other?.username || '?').charAt(0).toUpperCase()}
+        {isSupport && !other ? (
+          <LifeBuoy className="h-5 w-5" aria-hidden />
+        ) : (
+          (other?.full_name || other?.username || '?').charAt(0).toUpperCase()
+        )}
         <span
           className={`absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-white dark:ring-gray-900 ${
             linkStatus === 'offline'
@@ -79,9 +84,13 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
 
       <div className="min-w-0 flex-1">
         <h3 className="truncate font-bold text-gray-900 dark:text-white">
-          {other?.full_name || other?.username || conversation.subject}
+          {isSupport ? 'Soporte Chéver' : (other?.full_name || other?.username || conversation.subject)}
         </h3>
-        {isTyping ? (
+        {isSupport && !isTyping ? (
+          <p className="truncate text-xs text-violet-700 dark:text-violet-300">
+            {other?.full_name || other?.username || 'Cuéntanos tu duda y te respondemos aquí'}
+          </p>
+        ) : isTyping ? (
           <p className="animate-pulse text-xs text-violet-600 dark:text-violet-400">
             {typingUsername} está escribiendo...
           </p>

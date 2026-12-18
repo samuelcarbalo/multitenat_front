@@ -1,5 +1,5 @@
 import React from 'react';
-import { Briefcase, Home, MessageSquare } from 'lucide-react';
+import { Briefcase, Home, LifeBuoy, MessageSquare } from 'lucide-react';
 import UnreadBadge from './UnreadBadge';
 import type { Conversation } from '../../types/chat';
 
@@ -30,6 +30,7 @@ const formatRelativeTime = (dateStr: string | null) => {
 const typeIcon = (type: string) => {
   if (type === 'job') return Briefcase;
   if (type === 'real_estate') return Home;
+  if (type === 'support') return LifeBuoy;
   return MessageSquare;
 };
 
@@ -95,7 +96,10 @@ const ChatList: React.FC<ChatListProps> = ({
           >
             <div className="relative shrink-0">
               <div className="w-12 h-12 rounded-full bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center text-white font-bold">
-                {(other?.full_name || other?.username || '?').charAt(0).toUpperCase()}
+                {(conv.conversation_type === 'support' && !other
+                  ? 'S'
+                  : (other?.full_name || other?.username || '?')
+                ).charAt(0).toUpperCase()}
               </div>
               <div className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-white dark:bg-gray-900 flex items-center justify-center">
                 <Icon className="w-3 h-3 text-violet-600" />
@@ -105,7 +109,9 @@ const ChatList: React.FC<ChatListProps> = ({
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold text-gray-900 dark:text-white truncate">
-                  {other?.full_name || other?.username || conv.subject}
+                  {conv.conversation_type === 'support'
+                    ? (other ? `Soporte · ${other.full_name || other.username}` : 'Soporte Chéver')
+                    : (other?.full_name || other?.username || conv.subject)}
                 </span>
                 <span className="text-xs text-gray-400 shrink-0">
                   {formatRelativeTime(conv.last_message_at)}

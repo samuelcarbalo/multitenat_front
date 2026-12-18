@@ -150,6 +150,13 @@ const MobileNavMenu: React.FC<MobileNavMenuProps> = ({
               >
                 Mensajes
               </Link>
+              <Link
+                to="/soporte"
+                className="block py-3 text-base font-bold text-gray-700 dark:text-gray-200"
+                onClick={onClose}
+              >
+                Soporte / Ayuda
+              </Link>
               {canManageContent(user) && (
                 <Link
                   to="/real-estate/my_listings"
@@ -200,6 +207,13 @@ const MobileNavMenu: React.FC<MobileNavMenuProps> = ({
             </div>
           ) : (
             <div className="border-t border-gray-200 dark:border-gray-800 pt-4 space-y-3">
+              <Link
+                to="/soporte"
+                className="block py-3 text-base font-bold text-gray-700 dark:text-gray-200"
+                onClick={onClose}
+              >
+                Soporte / Ayuda
+              </Link>
               <Link
                 to="/creditos"
                 className="block py-3 text-base font-bold text-violet-600 dark:text-violet-400"

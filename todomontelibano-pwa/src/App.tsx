@@ -45,6 +45,7 @@ const TermsOfService = lazyWithRetry(() => import('./pages/TermsOfService'));
 const ContactPage = lazyWithRetry(() => import('./pages/ContactPage'));
 const ContactMessagesPage = lazyWithRetry(() => import('./pages/ContactMessagesPage'));
 const MessagesPage = lazyWithRetry(() => import('./pages/Messages/MessagesPage'));
+const SupportEntry = lazyWithRetry(() => import('./pages/Support/SupportEntry'));
 const ListingsList = lazyWithRetry(() => import('./pages/RealEstate/ListingsList'));
 const ListingDetail = lazyWithRetry(() => import('./pages/RealEstate/ListingDetail'));
 const CreateListing = lazyWithRetry(() => import('./pages/RealEstate/CreateListing'));
@@ -496,6 +497,14 @@ const App: React.FC = () => {
                   element={
                     <ProtectedRoute allowedRoles={['manager', 'admin']}>
                       <ReceivedApplications />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="soporte"
+                  element={
+                    <ProtectedRoute>
+                      <SupportEntry />
                     </ProtectedRoute>
                   }
                 />

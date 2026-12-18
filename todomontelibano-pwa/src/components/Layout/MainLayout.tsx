@@ -29,6 +29,7 @@ import { BRAND_DISPLAY_NAME, BRAND_TAGLINE } from "../../config/brand";
 import BrandLogo from "../Brand/BrandLogo";
 import { canManageContent } from "../../hooks/usePermissions";
 import PwaInstallBanner from "../PWA/PwaInstallBanner";
+import SupportFab from "../Support/SupportFab";
 import SportsSubscriptionRequiredModal from "../Sports/SportsSubscriptionRequiredModal";
 import StoreSubNavbar, { STORE_SUBNAVBAR_ENABLED } from "../Shop/StoreSubNavbar";
 import MobileNavMenu, { type MobileNavService } from "./MobileNavMenu";
@@ -396,6 +397,9 @@ const MainLayout: React.FC = () => {
                           <Link to="/messages" className="block px-5 py-3 text-sm font-bold text-gray-700 dark:text-gray-200 hover:bg-violet-50 dark:hover:bg-violet-950/40 transition-colors">
                             Mensajes
                           </Link>
+                          <Link to="/soporte" className="block px-5 py-3 text-sm font-bold text-gray-700 dark:text-gray-200 hover:bg-violet-50 dark:hover:bg-violet-950/40 transition-colors">
+                            Soporte / Ayuda
+                          </Link>
                           {canManageContent(user) && (
                             <Link to="/real-estate/my_listings" className="block px-5 py-3 text-sm font-bold text-gray-700 dark:text-gray-200 hover:bg-violet-50 dark:hover:bg-violet-950/40 transition-colors">
                               Mis Propiedades
@@ -533,6 +537,7 @@ const MainLayout: React.FC = () => {
                 <li><Link to="/politica-de-privacidad" className="hover:text-violet-600 dark:hover:text-violet-400 transition-colors">Privacidad</Link></li>
                 <li><Link to="/terminos-y-condiciones" className="hover:text-violet-600 dark:hover:text-violet-400 transition-colors">Términos</Link></li>
                 <li><Link to="/contact" className="hover:text-violet-600 dark:hover:text-violet-400 transition-colors">Contacto</Link></li>
+                <li><Link to="/soporte" className="hover:text-violet-600 dark:hover:text-violet-400 transition-colors">Soporte / Ayuda</Link></li>
               </ul>
             </div>
           </div>
@@ -543,6 +548,7 @@ const MainLayout: React.FC = () => {
         </div>
       </footer>
 
+      <SupportFab />
       <PwaInstallBanner />
     </div>
   );

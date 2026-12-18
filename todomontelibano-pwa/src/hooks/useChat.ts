@@ -8,6 +8,7 @@ import {
   markConversationAsRead,
   getUnreadCount,
   startRealEstateChat,
+  openSupportConversation,
 } from '../lib/chatApi';
 import type { SendMessagePayload, StartRealEstateChatPayload } from '../types/chat';
 import { notificationKeys } from './useNotifications';
@@ -92,6 +93,16 @@ export const useMarkAsRead = (conversationId: string) => {
       queryClient.invalidateQueries({ queryKey: chatKeys.list() });
       queryClient.invalidateQueries({ queryKey: chatKeys.unread() });
       queryClient.invalidateQueries({ queryKey: notificationKeys.all });
+    },
+  });
+};
+
+export const useOpenSupport = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: openSupportConversation,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: chatKeys.all });
     },
   });
 };
