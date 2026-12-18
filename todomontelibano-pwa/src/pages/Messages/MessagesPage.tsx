@@ -10,7 +10,7 @@ const MessagesPage: React.FC = () => {
   const navigate = useNavigate();
   const [selectedId, setSelectedId] = useState<string | undefined>(conversationId);
 
-  const { data, isLoading } = useConversations();
+  const { data, isLoading, isError, refetch } = useConversations();
   const conversations = data?.results ?? [];
 
   const activeId = selectedId || conversationId;
@@ -47,6 +47,8 @@ const MessagesPage: React.FC = () => {
               activeId={activeId}
               onSelect={handleSelect}
               isLoading={isLoading}
+              isError={isError}
+              onRetry={() => void refetch()}
             />
           </div>
 

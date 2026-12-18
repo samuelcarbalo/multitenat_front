@@ -8,6 +8,8 @@ interface ChatListProps {
   activeId?: string;
   onSelect: (id: string) => void;
   isLoading?: boolean;
+  isError?: boolean;
+  onRetry?: () => void;
 }
 
 const formatRelativeTime = (dateStr: string | null) => {
@@ -36,11 +38,32 @@ const ChatList: React.FC<ChatListProps> = ({
   activeId,
   onSelect,
   isLoading,
+  isError,
+  onRetry,
 }) => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center p-8">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-violet-600" />
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="p-8 text-center text-gray-500 dark:text-gray-400">
+        <MessageSquare className="w-12 h-12 mx-auto mb-3 opacity-50" />
+        <p className="font-medium text-gray-800 dark:text-gray-100">No se pudieron cargar los mensajes</p>
+        <p className="text-sm mt-1">Revisa la conexión e inténtalo de nuevo.</p>
+        {onRetry && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="mt-3 rounded-full bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white"
+          >
+            Reintentar
+          </button>
+        )}
       </div>
     );
   }

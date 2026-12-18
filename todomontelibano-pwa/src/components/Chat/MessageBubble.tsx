@@ -1,11 +1,13 @@
 import React from 'react';
-import { AlertCircle, CheckCheck, Clock } from 'lucide-react';
+import { AlertCircle, Check, CheckCheck, Clock } from 'lucide-react';
 import type { Message } from '../../types/chat';
 import { useAuthStore } from '../../store/authStore';
 
 interface MessageBubbleProps {
   message: Message;
   onRetry?: (message: Message) => void;
+  /** El otro participante ya abrió el hilo después de este mensaje. */
+  readByOther?: boolean;
 }
 
 const formatTime = (dateStr: string) => {
@@ -13,10 +15,11 @@ const formatTime = (dateStr: string) => {
   return date.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
 };
 
-const MessageBubble: React.FC<MessageBubbleProps> = ({ message, onRetry }) => {
+const MessageBubble: React.FC<MessageBubbleProps> = ({ message, onRetry, readByOther = false }) => {
   const userId = useAuthStore((state) => state.user?.id);
   const isOwn = userId ? message.sender?.id === userId : message.is_own;
   const status = message.status ?? (isOwn ? 'sent' : undefined);
+  const seen = isOwn && status === 'sent' && readByOther;
 
   return (
     <div className={`flex ${isOwn ? 'justify-end' : 'justify-start'} mb-3`}>
@@ -45,7 +48,12 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({ message, onRetry }) => {
           {isOwn && status === 'sending' && (
             <Clock className="w-3 h-3 animate-pulse opacity-80" aria-label="Enviando" />
           )}
-          {isOwn && status === 'sent' && <CheckCheck className="w-3 h-3" aria-label="Enviado" />}
+          {isOwn && status === 'sent' && !seen && (
+            <Check className="w-3 h-3 opacity-80" aria-label="Enviado" />
+          )}
+          {seen && (
+            <CheckCheck className="w-3.5 h-3.5 text-sky-200" aria-label="Leído" />
+          )}
           {isOwn && status === 'error' && (
             <AlertCircle className="w-3 h-3 text-red-200" aria-label="No se envió" />
           )}
