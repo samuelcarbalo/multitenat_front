@@ -6,7 +6,7 @@ import { getWsReconnectDelay, shouldReconnectWebSocket } from '../lib/wsReconnec
 import { chatKeys } from './useChat';
 import { notificationKeys } from './useNotifications';
 import { markConversationAsRead } from '../lib/chatApi';
-import type { ChatWebSocketEvent, Message } from '../types/chat';
+import type { ChatWebSocketEvent, Conversation, Message } from '../types/chat';
 
 interface UseChatSocketOptions {
   conversationId: string | undefined;
@@ -115,6 +115,21 @@ export const useChatSocket = ({
           }
         } else if (data.type === 'typing' && onTyping) {
           onTyping(data.user_id, data.username, data.action);
+        } else if (data.type === 'read.update') {
+          queryClient.setQueryData(
+            chatKeys.detail(conversationId),
+            (old: Conversation | undefined) => {
+              if (!old?.participants) return old;
+              return {
+                ...old,
+                participants: old.participants.map((participant) =>
+                  participant.user?.id === data.user_id
+                    ? { ...participant, last_read_at: data.read_at }
+                    : participant,
+                ),
+              };
+            },
+          );
         } else if (data.type === 'presence' && onPresence) {
           onPresence(data.user_id, data.status);
         }

@@ -4,13 +4,22 @@ import { ArrowLeft, Briefcase, Home, ExternalLink } from 'lucide-react';
 import type { Conversation, ConversationContext } from '../../types/chat';
 import { isSafeInternalPath } from '../../lib/authRedirect';
 
+export type ChatLinkStatus = 'live' | 'polling' | 'offline';
+
 interface ChatHeaderProps {
   conversation: Conversation;
   isTyping?: boolean;
   typingUsername?: string;
+  linkStatus?: ChatLinkStatus;
   onBack?: () => void;
   showBack?: boolean;
 }
+
+const LINK_LABEL: Record<ChatLinkStatus, string> = {
+  live: 'En vivo',
+  polling: 'Conectado',
+  offline: 'Sin conexión',
+};
 
 function sourcePath(ctx: ConversationContext): string | null {
   if (isSafeInternalPath(ctx.url_path)) return ctx.url_path;
@@ -31,6 +40,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   conversation,
   isTyping,
   typingUsername,
+  linkStatus = 'polling',
   onBack,
   showBack = false,
 }) => {
@@ -52,8 +62,19 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
         </button>
       )}
 
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-indigo-600 text-sm font-bold text-white">
+      <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-indigo-600 text-sm font-bold text-white">
         {(other?.full_name || other?.username || '?').charAt(0).toUpperCase()}
+        <span
+          className={`absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full ring-2 ring-white dark:ring-gray-900 ${
+            linkStatus === 'offline'
+              ? 'bg-amber-500'
+              : linkStatus === 'live'
+                ? 'bg-emerald-500'
+                : 'bg-violet-400'
+          }`}
+          title={LINK_LABEL[linkStatus]}
+          aria-label={LINK_LABEL[linkStatus]}
+        />
       </div>
 
       <div className="min-w-0 flex-1">
