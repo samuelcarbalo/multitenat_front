@@ -1,19 +1,23 @@
 name: CI/CD
 
+# CI corre en cada PR y en cada push a test o main.
+# El despliegue por FTP no corre hasta activarlo. Ver el job "deploy".
+
 on:
   push:
-    branches: [main]
+    branches: [main, test]
   pull_request:
-    branches: [main]
+    branches: [main, test]
   workflow_dispatch:
     inputs:
       deploy:
-        description: Desplegar a producción después de pasar CI
+        description: Desplegar a producción después de pasar CI (solo si FTP_DEPLOY=true)
         type: boolean
         default: false
 
 permissions:
   contents: read
+  deployments: write
 
 concurrency:
   group: web-ci-cd-${{ github.ref }}
@@ -43,6 +47,9 @@ jobs:
       - name: Linter
         run: npm run lint
 
+      - name: TypeScript
+        run: npx tsc -b --pretty false
+
       - name: Compilar y verificar prerender
         env:
           # Valores de relleno solo para comprobar que el build compila.
@@ -53,17 +60,30 @@ jobs:
           VITE_BUILD_HASH: ${{ github.sha }}
         run: npm run build
 
+  # Subida automática a Hostinger.
+  # Apagada mientras no exista la variable de repositorio FTP_DEPLOY=true.
+  # Para activarla, en Settings → Secrets and variables → Actions:
+  #   Variable FTP_DEPLOY = true
+  #   Secretos: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD
+  #   Variables: FTP_SERVER_DIR (debe terminar en /), VITE_API_URL, VITE_SITE_URL, PRODUCTION_URL
+  #   Opcionales: FTP_PORT (21), FTP_PROTOCOL (ftp), VITE_TENANT_SLUG, VITE_OG_IMAGE,
+  #               VITE_MERCADOPAGO_PUBLIC_KEY, secreto VITE_IMGBB_API_KEY
+  # Luego un push a main, o Run workflow con la casilla de deploy, sube todomontelibano-pwa/dist/.
+  # Sin FTP_DEPLOY el job ni siquiera arranca y no pide esas claves.
   deploy:
     name: Despliegue a producción
     needs: ci
     if: >-
+      vars.FTP_DEPLOY == 'true' &&
       needs.ci.result == 'success' &&
       (
-        (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+        (github.event_name == 'push' && github.ref_name == 'main') ||
         (github.event_name == 'workflow_dispatch' && inputs.deploy == true)
       )
     runs-on: ubuntu-latest
-    environment: production
+    environment:
+      name: production
+      url: ${{ vars.PRODUCTION_URL || 'https://chever.co' }}
     defaults:
       run:
         working-directory: todomontelibano-pwa

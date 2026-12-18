@@ -1,56 +1,41 @@
-# CI/CD del frontend (`web`)
+# CI del frontend (`web`)
 
-El workflow está en `.github/workflows/ci-cd.yml`. La rama de producción es **`main`**. El sitio publicado es **https://chever.co** (Hostinger, carpeta pública del dominio).
+El workflow está en `.github/workflows/ci-cd.yml`. Corre en pull requests y en pushes a **`test`** y **`main`**.
 
-`test` no despliega. Un push a `test` no ejecuta este workflow. El despliegue ocurre solo al llegar un push a `main`, o al lanzar el workflow a mano con la casilla **Desplegar a producción**.
+Hoy GitHub no sube el sitio. El job de FTP está desacoplado: no arranca y no pide secretos mientras la variable `FTP_DEPLOY` no sea `true`.
 
-## Qué hace
+## Qué hace la CI
 
-1. **CI** (pull request hacia `main`, push a `main`, o ejecución manual):
-   - `npm ci` con caché del lockfile.
-   - `npm run lint`.
-   - `npm run build`, que ya incluye `tsc -b`, Vite, el prerender y `verify-prerender.mjs`.
-2. Si cualquiera de esos pasos falla, el job de despliegue no arranca.
-3. **CD** (solo `main`, o ejecución manual con deploy activado):
-   - Vuelve a compilar con las variables de producción.
-   - Sube `todomontelibano-pwa/dist/` por FTP.
-   - Comprueba que `https://…/` responde 200 con la app y que `/build.txt` coincide con el commit.
+En `todomontelibano-pwa`, con Node.js 22:
 
-No hay suite de tests unitarios en `package.json`. La verificación de build es el prerender (`postbuild`).
+- `npm ci`
+- `npm run lint`
+- `npx tsc -b` (TypeScript)
+- `npm run build` (`tsc -b`, Vite, prerender y `verify-prerender.mjs`)
 
-## Secretos (Settings → Secrets and variables → Actions)
+El build de CI usa una API de relleno (`https://example.invalid/api/v1`). Ese artefacto no se publica.
 
-| Nombre | Tipo | Uso |
+No hay suite de tests unitarios en `package.json`.
+
+## Activar la subida automática a producción
+
+Cuando quieras que un push a `main` publique https://chever.co, crea estos valores en Settings → Secrets and variables → Actions (repositorio o environment `production`):
+
+| Nombre | Tipo | Valor |
 |---|---|---|
+| `FTP_DEPLOY` | Variable | `true`. Es el interruptor. Sin ella el deploy no corre |
 | `FTP_SERVER` | Secret | Host FTP de Hostinger, sin `ftp://` |
 | `FTP_USERNAME` | Secret | Usuario FTP |
 | `FTP_PASSWORD` | Secret | Contraseña FTP |
-| `VITE_IMGBB_API_KEY` | Secret | Clave de subida de imágenes. Si no está, el build sigue; las fotos por ImgBB no funcionan |
+| `FTP_SERVER_DIR` | Variable | Carpeta remota, por ejemplo `domains/chever.co/public_html/`. Debe terminar en `/` |
+| `VITE_API_URL` | Variable | `https://missingdigitalback.onrender.com/api/v1` |
+| `VITE_SITE_URL` | Variable | `https://chever.co` |
+| `PRODUCTION_URL` | Variable | `https://chever.co` |
 
-## Variables
+Opcionales: `FTP_PORT` (`21`), `FTP_PROTOCOL` (`ftp` o `ftps`), `VITE_TENANT_SLUG`, `VITE_OG_IMAGE`, `VITE_MERCADOPAGO_PUBLIC_KEY`, y el secreto `VITE_IMGBB_API_KEY`.
 
-| Nombre | Ejemplo | Uso |
-|---|---|---|
-| `FTP_SERVER_DIR` | `domains/chever.co/public_html/` | Carpeta remota. Debe terminar en `/`. Confírmala en hPanel antes del primer deploy |
-| `FTP_PORT` | `21` | Opcional. Por defecto 21 |
-| `FTP_PROTOCOL` | `ftp` | Opcional. `ftp` o `ftps` |
-| `PRODUCTION_URL` | `https://chever.co` | URL del smoke check |
-| `VITE_API_URL` | `https://missingdigitalback.onrender.com/api/v1` | API que queda embebida en el bundle |
-| `VITE_SITE_URL` | `https://chever.co` | Canonical y sitemap |
-| `VITE_TENANT_SLUG` | `conectando-empleo` | Opcional. Si falta, el código usa `conectando-empleo` |
-| `VITE_OG_IMAGE` | URL HTTPS | Opcional |
-| `VITE_MERCADOPAGO_PUBLIC_KEY` | Public key | Opcional. El checkout toma la public key del backend |
+El environment `production` no debe exigir revisores si el merge a `main` tiene que subir solo. En «Deployment branches» incluye `main`.
 
-Crea también el environment **`production`** en GitHub y, si quieres un freno extra, exige un revisor antes de desplegar.
+Con `FTP_DEPLOY=true`, el deploy corre al hacer push a `main`, o con Actions → Run workflow y la casilla de desplegar marcada. Vuelve a compilar con las variables reales, sube `todomontelibano-pwa/dist/` y comprueba que el sitio responde 200 y que `/build.txt` coincide con el commit. No borra el sitio (`dangerous-clean-slate` está en false).
 
-No pegues contraseñas en el YAML ni en el chat. Vite mete `VITE_*` en el JavaScript público: no pongas ahí secretos de servidor.
-
-## Probarlo sin tocar producción
-
-1. Abre un pull request hacia `main`. Solo corre CI. No hay FTP.
-2. O en Actions → CI/CD → Run workflow, deja **desmarcada** la casilla de desplegar. También es solo CI.
-3. Cuando CI esté verde y los secretos existan, merge a `main` (o Run workflow con la casilla marcada).
-
-Si faltan secretos, el deploy se detiene **antes** de subir archivos.
-
-El primer deploy real no borra el sitio (`dangerous-clean-slate` está en false). Los assets viejos con hash se quedan en el servidor; se pueden limpiar a mano cuando el sitio nuevo ya respondió.
+No pegues contraseñas en el YAML. Vite mete `VITE_*` en el JavaScript público: no pongas ahí secretos de servidor.
